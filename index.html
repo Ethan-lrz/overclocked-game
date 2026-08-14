@@ -46,8 +46,6 @@
   animation: starTwinkle 3s ease-in-out infinite alternate;
 }
 
-
-/* Halo violet au sol */
 /* Halo violet au sol permanent */
 body::after {
   content: '';
@@ -60,15 +58,14 @@ body::after {
     rgba(255,60,172,0.12) 40%,
     transparent 70%);
   pointer-events: none;
-  z-index: 1; /* Juste au dessus des étoiles */
-}
+  z-index: 1; 
 
 @keyframes starTwinkle {
   from { opacity: 0.6; }
   to   { opacity: 1; }
 }
 
-/* Borne dans l'intro — GRANDE */
+/* Borne dans l'intro */
 #intro-arcade-wrap {
   position: relative;
   width: min(780px, 95vw);
@@ -223,7 +220,7 @@ body::after {
       radial-gradient(2px 2px at 68% 44%, rgba(100,200,255,0.5) 0%, transparent 100%);
     pointer-events: none;
     animation: starTwinkle 3s ease-in-out infinite alternate;
-    z-index: 0; /* Passe en fond */
+    z-index: 0;
   }
 
   /* ── MAIN WRAPPER ── */
@@ -265,7 +262,7 @@ body::after {
   image-rendering: pixelated;
   filter: drop-shadow(0 0 6px rgba(255,60,172,0.8));
   transition: all 0.2s;
-  margin-top: 9px; /* était négatif, passe en positif pour descendre */
+  margin-top: 9px;
 }
 .heart.dead img {
   filter: none;
@@ -1306,8 +1303,7 @@ function launchManualGame(index) {
   });
 }
 // ═══════════════════════════════════════════════════════════
-// ⚙️  CONFIG SUPABASE — remplace ces 2 valeurs après avoir
-//     créé ton projet sur https://supabase.com
+// Config supabase
 // ═══════════════════════════════════════════════════════════
 const SUPABASE_URL = 'https://vfwlbwbjlwcwybgjwnvp.supabase.co';
 const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZmd2xid2JqbHdjd3liZ2p3bnZwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzMxMzg0NTUsImV4cCI6MjA4ODcxNDQ1NX0.s_ybYWCmZXws0-DHLw-Q4SatdCqFPUVZLD4JeJDo8uU';
@@ -1335,7 +1331,6 @@ async function sbFetch(path, options = {}) {
 }
 
 // ── Sauvegarder / mettre à jour le score ─────────────────
-// On garde uniquement le meilleur score par joueur (upsert sur username)
 async function saveScore(username, score, gamesPlayed, speed) {
   try {
     const payload = {
