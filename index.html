@@ -2,8 +2,12 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>OVERCLOCKED</title>
+<link rel="icon" type="image/png" href="img/eclair_timingbarre.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Boogaloo&family=Fredoka+One&family=Nunito:wght@400;700;900&display=swap">
 <style>
 
   /* On masque l'application du jeu par défaut */
@@ -174,8 +178,6 @@ body::after {
   to   { opacity: 0; }
 }
 
-  @import url('https://fonts.googleapis.com/css2?family=Boogaloo&family=Fredoka+One&family=Nunito:wght@400;700;900&display=swap');
-
   :root {
     --bg: #0a0a1a;
     --panel: #12122a;
@@ -187,7 +189,15 @@ body::after {
     --radius: 16px;
   }
 
-  * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; }
+  * {
+    margin: 0; padding: 0; box-sizing: border-box;
+    -webkit-user-select: none; user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation; /* pas de zoom au double-tap */
+  }
+  /* Safari iOS : sans ça, impossible de taper dans le champ */
+  input { -webkit-user-select: text; user-select: text; }
 
   body {
     background: #000;
@@ -662,10 +672,156 @@ color: #fff;
   text-shadow: 0 2px 10px rgba(0,0,0,0.5);
 }
 
+/* Zone de jeu (600 × 520) : réduite d'un bloc sur petit écran */
+#stage { position: absolute; inset: 0; }
+
+#manual-back-btn {
+  display: none;
+  position: absolute; top: 122px; left: 10px; z-index: 390;
+  font-family: 'Fredoka One', cursive; font-size: 13px;
+  color: rgba(255,255,255,0.5); background: rgba(0,0,0,0.4);
+  padding: 5px 12px; border-radius: 100px;
+  border: 1px solid rgba(255,255,255,0.1); cursor: pointer;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   TÉLÉPHONES ET PETITES FENÊTRES (classe posée par fitScreen)
+   ═══════════════════════════════════════════════════════════ */
+html.compact, html.compact body {
+  position: fixed; inset: 0; width: 100%; height: 100%; min-height: 0;
+  overflow: hidden; overscroll-behavior: none;
+}
+html.compact #wrapper {
+  position: fixed; width: auto; height: auto;
+  top: env(safe-area-inset-top); right: env(safe-area-inset-right);
+  bottom: env(safe-area-inset-bottom); left: env(safe-area-inset-left);
+  border: none; border-radius: 0; box-shadow: none; background: #0a0a1a;
+}
+html.touch #wrapper { touch-action: none; }
+html.compact #stage {
+  inset: auto; top: 0; left: 0; width: 600px; height: 520px;
+  transform-origin: 0 0; background: var(--panel);
+  clip-path: inset(52px 0 0 0); /* le HUD est dessiné hors de la zone réduite */
+}
+html.compact #hud { height: 56px; padding: 0 10px; }
+html.compact #manual-back-btn {
+  top: 8px; left: auto; right: 58px; z-index: 390;
+  font-size: 15px; padding: 10px 18px; color: white; background: rgba(255,255,255,0.1);
+}
+html.compact .manual-playing #score-display { visibility: hidden; }
+
+/* Paysage : HUD sur les côtés, le jeu prend toute la hauteur */
+html.compact.wide #hud {
+  height: auto; padding: 8px; background: none; border: none;
+  backdrop-filter: none; pointer-events: none; align-items: flex-start;
+}
+html.compact.wide #hud button { pointer-events: auto; }
+html.compact.wide #lives { flex-wrap: wrap; width: 104px; }
+html.compact.wide #score-display { position: absolute; top: 14px; right: 10px; }
+html.compact.wide #speed-display { position: absolute; top: 46px; right: 12px; }
+html.compact.wide #manual-back-btn { right: 8px; }
+html.compact.wide .manual-playing #speed-display { top: 60px; }
+
+/* Menus à taille réelle, défilables si l'écran est trop court */
+html.compact .screen { padding: 16px; gap: 16px; overflow-y: auto; touch-action: pan-y; justify-content: safe center; }
+html.compact .screen > * { flex-shrink: 0; }
+html.compact #manual-grid { flex-shrink: 1; }
+html.compact #manual-grid, html.compact #leaderboard-wrap, html.compact #lobby-lb-list {
+  touch-action: pan-y; overscroll-behavior: contain;
+}
+html.compact .btn { min-height: 44px; }
+html.compact .screen-title-text { font-size: clamp(34px, 12.5vw, 64px); }
+html.compact .title-row { flex-wrap: wrap; justify-content: center; }
+html.compact .title-row .btn, html.compact .btn { white-space: nowrap; }
+html.compact #screen-username { justify-content: flex-start; padding-top: 10vh; } /* reste visible au-dessus du clavier */
+html.compact #screen-credits { padding: 72px 20px 24px; justify-content: flex-start; }
+html.compact .credits-container { grid-template-columns: 1fr; gap: 24px; margin-top: 0; }
+html.compact .credit-header { grid-column: auto; margin-bottom: 0; }
+html.compact .manual-head { flex-wrap: wrap; gap: 10px; }
+html.compact:not(.wide) .manual-head > :nth-child(2) { order: 3; }
+html.compact:not(.wide) #lb-live-dot { display: none !important; }
+html.compact #lobby-leaderboard-overlay button { min-height: 40px; white-space: nowrap; }
+html.compact .go-title { font-size: clamp(36px, 13vw, 54px); white-space: nowrap; }
+html.compact #btn-mute img { width: 56px !important; height: 56px !important; }
+html.compact .diff-btn { min-width: 48px; min-height: 40px; }
+html.compact #pregame-screen { padding: 16px; }
+html.compact #pregame-title { font-size: clamp(28px, 9vw, 42px); }
+html.compact #lobby-leaderboard-overlay { padding: 14px 12px !important; }
+html.compact .lb-title { font-size: 18px !important; white-space: nowrap; }
+html.compact.wide .screen { padding: 10px 16px; gap: 10px; }
+html.compact.wide .screen-title-text { font-size: 38px; }
+html.compact.wide #screen-title br, html.compact.wide #title-controls { display: none; }
+html.compact.wide #screen-title .screen-sub { max-width: none; }
+html.compact.wide #btn-mute { position: absolute; top: 10px; right: 6px; margin: 0 !important; }
+html.compact.wide .title-row, html.compact.wide #btn-manual { margin-top: 0 !important; }
+html.compact.wide #screen-username { padding-top: 8px; }
+html.compact.wide #screen-credits { padding-top: 64px; }
+html.compact.wide .credits-container { grid-template-columns: 1fr 1fr; }
+html.compact.wide .credit-header { grid-column: 1 / span 2; }
+html.compact.wide .go-title, html.compact.wide .go-score { font-size: 30px; }
+html.compact.wide #leaderboard-wrap { max-height: 110px !important; }
+html.compact #intro-arcade-wrap { width: min(150vw, 112vh); flex-shrink: 0; }
+html.compact #intro-overlay { overflow: hidden; }
+html.compact #insert-coin { font-size: 12px; letter-spacing: 1px; margin-top: 0; }
+html.compact.wide #intro-arcade-wrap { width: 104vh; }
+@media (hover: none) {
+  .btn:hover, .mg-card:hover { transform: none; } /* pas de survol « collé » après un tap */
+}
+
+/* ── COMMANDES TACTILES ── */
+#touch-controls {
+  position: absolute; left: 0; right: 0; bottom: 0; height: var(--ctl, 200px);
+  z-index: 120; pointer-events: none;
+  display: flex; align-items: center; justify-content: space-evenly;
+}
+#touch-controls > * { display: none; }
+.tc-btn {
+  pointer-events: auto; touch-action: none;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Fredoka One', cursive; font-size: 24px; color: white;
+  background: rgba(255,255,255,0.08); border: 2px solid rgba(162,89,255,0.55);
+  border-radius: 16px; box-shadow: 0 4px 0 rgba(0,0,0,0.4);
+}
+.tc-btn.pressed { background: linear-gradient(135deg, var(--accent), var(--accent4)); transform: translateY(2px); box-shadow: none; }
+#tc-dpad { grid-template-columns: repeat(3, var(--pad, 60px)); grid-auto-rows: var(--pad, 60px); gap: 4px; }
+#tc-dpad [data-code="ArrowUp"]    { grid-area: 1 / 2; }
+#tc-dpad [data-code="ArrowLeft"]  { grid-area: 2 / 1; }
+#tc-dpad [data-code="ArrowRight"] { grid-area: 2 / 3; }
+#tc-dpad [data-code="ArrowDown"]  { grid-area: 3 / 2; }
+#tc-lr { gap: 8px; }
+#tc-lr .tc-btn { width: calc(var(--pad, 60px) * 1.25); height: calc(var(--pad, 60px) * 1.4); }
+#tc-action { width: 104px; height: 104px; border-radius: 50%; font-size: 22px; border-color: var(--accent2); }
+#tc-hint {
+  width: calc(100% - 28px); height: calc(100% - 28px); max-height: 200px;
+  align-items: center; justify-content: center; text-align: center; padding: 12px;
+  font-family: 'Fredoka One', cursive; font-size: 17px; line-height: 1.4;
+  color: rgba(255,255,255,0.45); border: 2px dashed rgba(255,255,255,0.14); border-radius: 20px;
+}
+#tc-keys { flex-direction: column; gap: 5px; width: 100%; max-width: 640px; padding: 0 3px; }
+#tc-keys > div { display: flex; gap: 4px; justify-content: center; }
+#tc-keys .tc-btn { flex: 1; max-width: 60px; height: min(50px, calc(var(--ctl, 200px) / 3 - 8px)); font-size: 20px; border-radius: 9px; border-width: 1px; background: #26264a; }
+#tc-keys .tc-btn.pressed { background: var(--accent); }
+[data-touch="dpad"] #tc-dpad { display: grid; }
+[data-touch="jump"] #tc-lr, [data-touch="fire"] #tc-lr,
+[data-touch="keys"] #tc-keys { display: flex; }
+[data-touch="jump"] #tc-action, [data-touch="fire"] #tc-action { display: flex; }
+[data-touch="space"] #tc-hint, [data-touch="hold"] #tc-hint,
+[data-touch="move"] #tc-hint, [data-touch="scroll"] #tc-hint { display: flex; }
+/* consigne déjà affichée en grand sous le jeu */
+html.compact:not(.wide) :is([data-touch="space"], [data-touch="hold"], [data-touch="move"], [data-touch="scroll"]) .stage-hint { visibility: hidden; }
+
+html.compact.wide #touch-controls { top: 0; height: auto; align-items: flex-end; justify-content: space-between; padding: 0 6px 10px; }
+html.compact.wide #tc-hint { display: none; }
+html.compact.wide #tc-lr { gap: 4px; }
+html.compact.wide #tc-lr .tc-btn { width: calc((var(--side, 120px) - 16px) / 2); height: 84px; }
+html.compact.wide #tc-action { width: min(104px, calc(var(--side, 120px) - 12px)); height: min(104px, calc(var(--side, 120px) - 12px)); }
+html.compact.wide #tc-keys { margin: 0 auto; padding: 6px; background: rgba(10,10,26,0.85); border-radius: 12px; }
+html.compact.wide #tc-keys .tc-btn { height: 42px; }
+
 </style>
 </head>
 <body>
-<div id="intro-overlay">
+<div id="intro-overlay" onclick="launchFromIntro()" style="cursor:pointer;">
   <div id="intro-arcade-wrap">
     <img id="intro-arcade-img" src="img/arcade.png" alt="Arcade">
     <div id="intro-screen-area">
@@ -691,6 +847,7 @@ color: #fff;
   <div id="speed-display">x1.0</div>
 </div>
 
+  <div id="stage">
   <!-- Timer -->
   <div id="timer-track"><div id="timer-fill"></div></div>
 
@@ -702,6 +859,27 @@ color: #fff;
 
   <!-- Instruction banner -->
   <div id="instruction"></div>
+
+  </div><!-- /stage -->
+
+  <!-- Commandes tactiles (affichées selon le mini-jeu) -->
+  <div id="touch-controls">
+    <div id="tc-dpad">
+      <div class="tc-btn" data-code="ArrowUp" data-key="ArrowUp">▲</div>
+      <div class="tc-btn" data-code="ArrowLeft" data-key="ArrowLeft">◀</div>
+      <div class="tc-btn" data-code="ArrowRight" data-key="ArrowRight">▶</div>
+      <div class="tc-btn" data-code="ArrowDown" data-key="ArrowDown">▼</div>
+    </div>
+    <div id="tc-lr">
+      <div class="tc-btn" data-code="ArrowLeft" data-key="ArrowLeft">◀</div>
+      <div class="tc-btn" data-code="ArrowRight" data-key="ArrowRight">▶</div>
+    </div>
+    <div class="tc-btn" id="tc-action" data-code="Space" data-key=" ">TIR</div>
+    <div id="tc-keys"></div>
+    <div id="tc-hint"></div>
+  </div>
+
+  <button id="manual-back-btn" onclick="backToManualList()">← Liste</button>
 
   <!-- Result flash -->
   <div id="result-flash"></div>
@@ -753,13 +931,13 @@ color: #fff;
 
   <div class="screen" id="screen-title">
     <div class="screen-title-text">OVERCLOCKED</div>
-    <div class="screen-sub">Des mini-jeux rapides.<br>Réagis vite. Réfléchis plus vite.</div>
+    <div class="screen-sub">Des mini-jeux rapides.<br> Réagis vite. Réfléchis plus vite.</div>
     <button class="btn" onclick="showUsernameScreen()">JOUER !</button>
-<div style="display:flex; gap:12px; margin-top:-8px;">
+<div class="title-row" style="display:flex; gap:12px; margin-top:-8px;">
   <button class="btn" id="btn-leaderboard-title" onclick="showLobbyLeaderboard()" style="background:linear-gradient(135deg,#1a1a3a,#2a2a5a);border:2px solid rgba(255,224,0,0.3);font-size:16px;padding:10px 24px;box-shadow:0 4px 16px rgba(0,0,0,0.4);color:#ffe000;"><img src="img/trophee.png" style="width:20px;height:20px;image-rendering:pixelated;vertical-align:middle;margin-right:6px;margin-top:-5px;"> CLASSEMENT</button>
   <button class="btn" onclick="showCredits()" style="background:linear-gradient(135deg,#1a1a3a,#2a2a5a);border:2px solid rgba(0,245,212,0.3);font-size:16px;padding:10px 24px;box-shadow:0 4px 16px rgba(0,0,0,0.4);color:#00f5d4;">CRÉDITS</button>
 </div>
-    <div class="screen-sub" style="font-size:12px; margin-top:-8px">
+    <div class="screen-sub" id="title-controls" style="font-size:12px; margin-top:-8px">
       Contrôles possibles : Clic souris • Clavier WASD / Flèches • Espace
     </div>
     <button id="btn-mute" onclick="toggleMute()" style="background:none; border:none; cursor:pointer;margin-top:-6px; padding:0; transition:all 0.2s;"><img id="mute-title-img" src="img/soundon.png" style="width:72px;height:72px;image-rendering:pixelated;"></button>
@@ -775,7 +953,7 @@ color: #fff;
   <div class="screen" id="screen-username" style="background:radial-gradient(ellipse at center,#1a1a3a 0%,#0a0a1a 100%);display:none;z-index:600;">
     <div style="font-family:'Fredoka One',cursive;font-size:36px;background:linear-gradient(135deg,#ff3cac,#ffe000,#00f5d4);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;text-align:center;">TON PSEUDO</div>
     <div class="screen-sub">Entre ton nom pour enregistrer ton score !</div>
-    <input id="username-input" type="text" maxlength="16" placeholder="ex: Sup2VinciL0ver"
+    <input id="username-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" maxlength="16" placeholder="ex: Sup2VinciL0ver"
       style="font-family:'Fredoka One',cursive;font-size:24px;padding:12px 24px;border-radius:100px;border:2px solid rgba(255,60,172,0.5);background:rgba(255,255,255,0.07);color:white;outline:none;text-align:center;width:280px;transition:border-color 0.2s;"
       oninput="this.style.borderColor='rgba(0,245,212,0.7)'"
     />
@@ -809,74 +987,95 @@ color: #fff;
 // ══════════════════════════════════════════════════════════
 // SYSTÈME AUDIO
 // ══════════════════════════════════════════════════════════
+const MUSIC_VOLUME = 0.5;
+
+// Sur téléphone, on ne télécharge une musique que lorsqu'elle est jouée (13 Mo au total)
+function makeTrack(src) {
+  const t = new Audio();
+  t.preload = matchMedia('(pointer: coarse)').matches ? 'none' : 'auto';
+  t.src = src;
+  t.loop = true;
+  t.volume = MUSIC_VOLUME;
+  return t;
+}
+
 const TRACKS = {
-  menu: new Audio('songs/boucle-pixel-chill-Menu.mp3'),
-  game: new Audio('songs/boucle-pixel-chill-Jeu.mp3'),
-  boss: new Audio('songs/BOSS-FIGHT.mp3'),
+  menu: makeTrack('songs/boucle-pixel-chill-Menu.mp3'),
+  game: makeTrack('songs/boucle-pixel-chill-Jeu.mp3'),
+  boss: makeTrack('songs/BOSS-FIGHT.mp3'),
 };
 
-// Looper toutes les pistes
-Object.values(TRACKS).forEach(t => {
-  t.loop   = true;
-  t.volume = 0.5;
-});
-
 let currentTrack = null;
+let musicMuted = false;
 
 function playTrack(name) {
   if (currentTrack === TRACKS[name]) return; // déjà en cours
   // Fade out la piste actuelle
   if (currentTrack) {
     const old = currentTrack;
-    fadeOut(old, () => { old.pause(); old.currentTime = 0; });
+    fade(old, MUSIC_VOLUME, 0, () => { old.pause(); old.currentTime = 0; });
   }
   // Fade in la nouvelle
   currentTrack = TRACKS[name];
-  currentTrack.volume = 0;
+  currentTrack.muted = musicMuted;
   currentTrack.currentTime = 0;
   currentTrack.play().catch(() => {}); // ignore autoplay block
-  fadeIn(currentTrack, 0.5);
+  fade(currentTrack, 0, MUSIC_VOLUME);
 }
-
-function stopMusic() {
-  if (!currentTrack) return;
-  const old = currentTrack;
-  currentTrack = null;
-  fadeOut(old, () => { old.pause(); old.currentTime = 0; });
-}
-
-let musicMuted = false;
 
 function toggleMute() {
   musicMuted = !musicMuted;
-
-  if (currentTrack) {
-    currentTrack.volume = musicMuted ? 0 : 0.5;
-  }
+  // iOS ignore audio.volume : seul .muted coupe vraiment le son
+  Object.values(TRACKS).forEach(t => { t.muted = musicMuted; });
 
   const src = musicMuted ? 'img/soundoff.png' : 'img/soundon.png';
+  document.getElementById('mute-hud-img').src = src;
+  document.getElementById('mute-title-img').src = src;
 
-  const hudImg = document.getElementById('mute-hud-img');
-  if (hudImg) hudImg.src = src;
-
-  const titleImg = document.getElementById('mute-title-img');
-  if (titleImg) titleImg.src = src;
+  // Sinon le bouton garde le focus et ESPACE recoupe le son en plein jeu
+  if (document.activeElement) document.activeElement.blur();
 }
 
-function fadeOut(track, cb, step = 0.05, interval = 40) {
-  const t = setInterval(() => {
-    track.volume = Math.max(0, track.volume - step);
-    if (track.volume <= 0) { clearInterval(t); if (cb) cb(); }
+// Le volume est suivi dans une variable : sur iOS track.volume vaut toujours 1
+function fade(track, from, to, cb, step = 0.05, interval = 40) {
+  clearInterval(track._fade);
+  let vol = from;
+  track.volume = vol;
+  track._fade = setInterval(() => {
+    vol = to > vol ? Math.min(to, vol + step) : Math.max(to, vol - step);
+    track.volume = vol;
+    if (vol === to) { clearInterval(track._fade); if (cb) cb(); }
   }, interval);
 }
 
-function fadeIn(track, targetVol, step = 0.05, interval = 40) {
-  const t = setInterval(() => {
-    if (musicMuted) { track.volume = 0; clearInterval(t); return; }
-    track.volume = Math.min(targetVol, track.volume + step);
-    if (track.volume >= targetVol) clearInterval(t);
-  }, interval);
+// Les navigateurs mobiles n'autorisent un son qu'après un geste, et iOS le
+// demande pour CHAQUE élément audio : on les débloque tous au premier geste.
+let audioUnlocked = false;
+function unlockAudio() {
+  if (!audioUnlocked) {
+    audioUnlocked = true;
+    if (matchMedia('(pointer: coarse)').matches) {
+      Object.values(TRACKS).forEach(t => {
+        if (t === currentTrack) return;
+        t.muted = true;
+        t.play().then(() => {
+          if (t !== currentTrack) { t.pause(); t.currentTime = 0; }
+          t.muted = musicMuted;
+        }).catch(() => { t.muted = musicMuted; });
+      });
+    }
+  }
+  if (currentTrack && currentTrack.paused) currentTrack.play().catch(() => {});
 }
+['touchend', 'click', 'keydown'].forEach(type => document.addEventListener(type, unlockAudio, true));
+
+// Couper la musique quand l'onglet passe en arrière-plan ou que le téléphone se verrouille
+document.addEventListener('visibilitychange', () => {
+  if (!currentTrack) return;
+  if (document.hidden) currentTrack.pause();
+  else currentTrack.play().catch(() => {});
+});
+
 // ═══════════════════════════════════════════════════════════
 // MODE MANUEL — Sélecteur de mini-jeux pour tests
 // ═══════════════════════════════════════════════════════════
@@ -899,7 +1098,7 @@ document.getElementById('wrapper').insertAdjacentHTML('beforeend', `
   background: radial-gradient(ellipse at 50% 0%, #1a1040 0%, #0a0a1a 100%);
   padding:16px; gap:0; justify-content:flex-start; overflow:hidden;
 ">
-  <div style="
+  <div class="manual-head" style="
     width:100%; display:flex; align-items:center;
     justify-content:space-between; margin-bottom:12px; flex-shrink:0;
   ">
@@ -926,7 +1125,7 @@ document.getElementById('wrapper').insertAdjacentHTML('beforeend', `
 
   <div id="manual-grid" style="
     width:100%; display:grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap:8px; overflow-y:auto; padding-right:4px;
     flex:1; align-content:start;
   "></div>
@@ -1045,19 +1244,6 @@ document.head.insertAdjacentHTML('beforeend', `<style>
     margin-top: 4px;
   }
 
-  /* Bannière résultat mode test */
-  #manual-result {
-    position:absolute; bottom:20px; left:50%;
-    transform:translateX(-50%) translateY(40px);
-    background:rgba(0,0,0,0.85); border-radius:100px;
-    padding:8px 24px; font-family:'Fredoka One',cursive;
-    font-size:18px; opacity:0;
-    transition:transform 0.3s, opacity 0.3s;
-    pointer-events:none; z-index:600; white-space:nowrap;
-  }
-  #manual-result.show {
-    opacity:1; transform:translateX(-50%) translateY(0);
-  }
 </style>`);
 
 // ── Métadonnées des mini-jeux pour les cartes ─────────────
@@ -1136,7 +1322,7 @@ const GAME_META = [
   { icon:'⚖️',  name:'Balance Cosmique',    ctrl:'Clic' },
   { icon:'🎤',  name:'Karaoké Silencieux',  ctrl:'Clic' },
   { icon:'🤖',  name:'Robot',              ctrl:'Clic' },
-  { icon:'💀',  name:'BOSS',               ctrl:'Clic + A/D', isBoss:true },
+  { icon:'💀',  name:'BOSS',               ctrl:'Q-D / Flèches + Espace', isBoss:true },
 ];
 
 // ── État du mode manuel ───────────────────────────────────
@@ -1158,7 +1344,7 @@ function buildManualGrid() {
     card.innerHTML = `
       <div class="card-icon">${meta.icon}</div>
       <div class="card-name">${meta.name}</div>
-      <div class="card-ctrl">${meta.ctrl}</div>
+      <div class="card-ctrl">${touchMode ? touchLabel(MINIGAMES[i] || BOSS_GAME) : meta.ctrl}</div>
     `;
     card.addEventListener('click', () => launchManualGame(i));
     grid.appendChild(card);
@@ -1167,8 +1353,7 @@ function buildManualGrid() {
 
 // ── Ouvrir le sélecteur ───────────────────────────────────
 function openManual() {
-  // Lancer la musique menu dès que l'utilisateur interagit
-  document.addEventListener('click', () => playTrack('menu'), { once: true });
+  playTrack('menu');
   isManualMode = true;
   document.getElementById('screen-title').style.display    = 'none';
   document.getElementById('screen-gameover').style.display = 'none';
@@ -1179,6 +1364,7 @@ function openManual() {
 function closeManual() {
   playTrack('menu');
   isManualMode = false;
+  hideManualBack();
   clearGame();
   document.getElementById('screen-manual').style.display = 'none';
   document.getElementById('screen-title').style.display  = 'flex';
@@ -1196,33 +1382,20 @@ document.getElementById('diff-btns').addEventListener('click', e => {
 });
 
 // ── Lancer un mini-jeu en mode test ──────────────────────
+let manualRun = 0;       // change à chaque lancement / retour à la liste
+let manualIndex = 0;
+
 function launchManualGame(index) {
+  manualRun++;
+  manualIndex = index;
+  isManualMode = true;
   clearGame();
   hideInstruction();
 
   // Masquer le sélecteur mais le garder en mémoire
   document.getElementById('screen-manual').style.display = 'none';
-
-  // Injecter un bouton retour flottant
-  const backBtn = makeDiv('', {
-    position: 'absolute', top: '64px', left: '10px',
-    fontFamily: "'Fredoka One',cursive", fontSize: '13px',
-    color: 'rgba(255,255,255,0.5)', cursor: 'pointer',
-    background: 'rgba(0,0,0,0.4)', padding: '5px 12px',
-    borderRadius: '100px', border: '1px solid rgba(255,255,255,0.1)',
-    zIndex: '600', pointerEvents: 'all'
-  });
-  backBtn.textContent = '← Liste';
-  backBtn.id = 'manual-back-btn';
-  backBtn.addEventListener('click', () => {
-    state.active = false;
-    stopTimer();
-    clearGame();
-    hideInstruction();
-    timerFill.style.width = '100%';
-    document.getElementById('screen-manual').style.display = 'flex';
-  });
-  uiLayer.appendChild(backBtn);
+  document.getElementById('manual-back-btn').style.display = 'block';
+  document.getElementById('wrapper').classList.add('manual-playing');
 
   // Configurer l'état pour le mode test
   state.active = true;
@@ -1234,76 +1407,54 @@ function launchManualGame(index) {
   // Choisir le bon jeu
   const game = index < MINIGAMES.length ? MINIGAMES[index] : BOSS_GAME;
   const meta = GAME_META[index];
+  if (!meta.isBoss) playTrack('menu');
 
-  showInstruction(meta.name.toUpperCase() + ' !', meta.isBoss ? '#ff3cac' : '#a259ff');
-
-  // Override endMiniGame pour le mode test
-  const originalEnd = endMiniGame;
-  window._manualEndOverride = true;
-
-  // Monkey-patch temporaire de endMiniGame
-  const savedEndMiniGame = window.endMiniGame;
-  window.endMiniGame = async function(win) {
-    if (!window._manualEndOverride) { savedEndMiniGame(win); return; }
-    state.active = false;
-    stopTimer();
-    clearGame();
-    hideInstruction();
-    showResult(win);
-
-    // Afficher résultat + bouton rejouer
-    const banner = document.getElementById('manual-result');
-    if (banner) {
-      banner.textContent = win ? 'Réussi !' : 'Raté !';
-      banner.style.color = win ? '#00f5d4' : '#ff3cac';
-      banner.style.borderTop = `2px solid ${win ? '#00f5d4' : '#ff3cac'}`;
-      banner.classList.add('show');
-    }
-
-    await sleep(800);
-
-    // Proposer de rejouer ou retourner
-    const actionDiv = makeDiv('', {
-      position: 'absolute', bottom: '20px', left: '50%',
-      transform: 'translateX(-50%)',
-      display: 'flex', gap: '10px', zIndex: '600', pointerEvents: 'all'
-    });
-
-    const replayBtn = document.createElement('button');
-    replayBtn.className = 'btn';
-    replayBtn.style.cssText = 'font-size:15px; padding:9px 24px;';
-    replayBtn.textContent = 'Rejouer';
-    replayBtn.addEventListener('click', () => {
-      if (banner && banner.parentNode) banner.parentNode.removeChild(banner);
-      window._manualEndOverride = false;
-      window.endMiniGame = savedEndMiniGame;
-      launchManualGame(index);
-    });
-
-    const listBtn = document.createElement('button');
-    listBtn.className = 'btn';
-    listBtn.style.cssText = 'font-size:15px; padding:9px 24px; background:rgba(255,255,255,0.08); box-shadow:none; border:1px solid rgba(255,255,255,0.15);';
-    listBtn.textContent = '← Liste';
-    listBtn.addEventListener('click', () => {
-      if (banner && banner.parentNode) banner.parentNode.removeChild(banner);
-      window._manualEndOverride = false;
-      window.endMiniGame = savedEndMiniGame;
-      clearGame();
-      timerFill.style.width = '100%';
-      document.getElementById('screen-manual').style.display = 'flex';
-    });
-
-    actionDiv.appendChild(replayBtn);
-    actionDiv.appendChild(listBtn);
-    uiLayer.appendChild(actionDiv);
-  };
+  showInstruction(meta.name.toUpperCase().replace(/ !$/, '') + ' !', meta.isBoss ? '#ff3cac' : '#a259ff');
 
   // Lancer le jeu
-  currentGame = game.init();
-  const duration = (game.duration || 4) / state.speed;
-  startTimer(duration, () => {
-    if (state.active) window.endMiniGame(false);
+  beginRound(game);
+}
+
+function backToManualList() {
+  manualRun++;
+  state.active = false;
+  stopTimer();
+  clearGame();
+  hideInstruction();
+  playTrack('menu');
+  timerFill.style.width = '100%';
+  hideManualBack();
+  document.getElementById('screen-manual').style.display = 'flex';
+}
+
+function hideManualBack() {
+  document.getElementById('manual-back-btn').style.display = 'none';
+  document.getElementById('wrapper').classList.remove('manual-playing');
+}
+
+// Fin d'un mini-jeu en mode test : proposer de rejouer ou de revenir à la liste
+async function endManualGame() {
+  const run = manualRun;
+  await sleep(800);
+  if (run !== manualRun) return; // déjà reparti ailleurs
+
+  const actionDiv = makeDiv('', {
+    position: 'absolute', bottom: '20px', left: '50%',
+    transform: 'translateX(-50%)', whiteSpace: 'nowrap',
+    display: 'flex', gap: '10px', zIndex: '600', pointerEvents: 'all'
   });
+  [
+    ['Rejouer', '', () => launchManualGame(manualIndex)],
+    ['← Liste', ' background:rgba(255,255,255,0.08); box-shadow:none; border:1px solid rgba(255,255,255,0.15);', backToManualList],
+  ].forEach(([text, css, action]) => {
+    const btn = document.createElement('button');
+    btn.className = 'btn';
+    btn.style.cssText = 'font-size:15px; padding:9px 24px;' + css;
+    btn.textContent = text;
+    btn.addEventListener('click', action);
+    actionDiv.appendChild(btn);
+  });
+  uiLayer.appendChild(actionDiv);
 }
 // ═══════════════════════════════════════════════════════════
 // Config supabase
@@ -1311,6 +1462,11 @@ function launchManualGame(index) {
 const SUPABASE_URL = 'https://vfwlbwbjlwcwybgjwnvp.supabase.co';
 const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZmd2xid2JqbHdjd3liZ2p3bnZwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzMxMzg0NTUsImV4cCI6MjA4ODcxNDQ1NX0.s_ybYWCmZXws0-DHLw-Q4SatdCqFPUVZLD4JeJDo8uU';
 
+
+// Les pseudos viennent d'une base publique : jamais de HTML brut dans la page
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+}
 
 // ── Helpers Supabase REST (pas besoin de lib) ─────────────
 async function sbFetch(path, options = {}) {
@@ -1333,6 +1489,21 @@ async function sbFetch(path, options = {}) {
   return res.json();
 }
 
+// Écriture : Supabase répond sans corps (return=minimal)
+async function sbWrite(path, method, payload) {
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
+    method,
+    headers: {
+      'apikey': SUPABASE_ANON_KEY,
+      'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
+      'Content-Type': 'application/json',
+      'Prefer': 'return=minimal',
+    },
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) throw new Error(`Supabase error ${res.status}`);
+}
+
 // ── Sauvegarder / mettre à jour le score ─────────────────
 async function saveScore(username, score, gamesPlayed, speed) {
   try {
@@ -1344,34 +1515,15 @@ async function saveScore(username, score, gamesPlayed, speed) {
       updated_at: new Date().toISOString(),
     };
 
-    // 1. Tente l'insertion (premiere partie de ce joueur)
-    const insertRes = await fetch(`${SUPABASE_URL}/rest/v1/scores`, {
-      method: 'POST',
-      headers: {
-        'apikey': SUPABASE_ANON_KEY,
-        'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
-        'Content-Type': 'application/json',
-        'Prefer': 'return=minimal',
-      },
-      body: JSON.stringify(payload),
-    });
+    // Joueur déjà connu ? (évite l'erreur 409 en console à chaque nouvelle partie)
+    const byName = `scores?username=eq.${encodeURIComponent(username)}`;
+    const known = await sbFetch(byName + '&select=score');
 
-    // 2. Conflit (username deja present) : update SEULEMENT si nouveau score > ancien
-    if (insertRes.status === 409 || insertRes.status === 400) {
-      await fetch(
-        `${SUPABASE_URL}/rest/v1/scores?username=eq.${encodeURIComponent(username)}&score=lt.${score}`,
-        {
-          method: 'PATCH',
-          headers: {
-            'apikey': SUPABASE_ANON_KEY,
-            'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
-            'Content-Type': 'application/json',
-            'Prefer': 'return=minimal',
-          },
-          body: JSON.stringify(payload),
-        }
-      );
-      // Si 0 ligne matchee => l'ancien score etait meilleur, on ne touche a rien
+    if (!known.length) {
+      await sbWrite('scores', 'POST', payload);
+    } else if (score > known[0].score) {
+      // Update SEULEMENT si le nouveau score est meilleur que l'ancien
+      await sbWrite(`${byName}&score=lt.${score}`, 'PATCH', payload);
     }
   } catch(e) {
     console.warn('saveScore failed:', e);
@@ -1406,7 +1558,7 @@ function showLobbyLeaderboard() {
     ">
       <style>@keyframes fadeInOverlay{from{opacity:0;transform:scale(0.97)}to{opacity:1;transform:scale(1)}}</style>
       <div style="width:100%;display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
-        <div style="font-family:'Fredoka One',cursive;font-size:22px;
+        <div class="lb-title" style="font-family:'Fredoka One',cursive;font-size:22px;
           background:linear-gradient(135deg,#ffe000,#ff3cac);
           -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">
           <img src="img/trophee.png" style="width:24px;height:24px;image-rendering:pixelated;vertical-align:middle;margin-right:6px; vertical-align:middle;margin-right:6px;margin-top:-5px;"> Classement Mondial
@@ -1474,10 +1626,10 @@ async function renderLobbyLeaderboard() {
         transition:background 0.2s;
       " onmouseover="this.style.background='rgba(255,255,255,0.05)'" onmouseout="this.style.background='${isTop3?'rgba(255,224,0,0.05)':'transparent'}'">
         <span style="font-size:${isTop3?'18':'14'}px;min-width:30px;">${rank}</span>
-        <span style="font-family:'Fredoka One',cursive;font-size:${isTop3?'16':'14'}px;color:rgba(255,255,255,0.9);flex:1;margin-left:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${s.username}</span>
+        <span style="font-family:'Fredoka One',cursive;font-size:${isTop3?'16':'14'}px;color:rgba(255,255,255,0.9);flex:1;margin-left:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(s.username)}</span>
         <div style="text-align:right;flex-shrink:0;">
-          <div class="lb-score-val" data-score="${s.score}" style="font-family:'Fredoka One',cursive;font-size:${isTop3?'13':'11'}px;color:#ffe000;text-shadow:0 0 8px rgba(255,224,0,0.4);">0 pts</div>
-          <div style="font-size:10px;color:rgba(255,255,255,0.25);">${s.games_played} jeux • x${(s.speed_max||1).toFixed(1)}</div>
+          <div class="lb-score-val" data-score="${Number(s.score)}" style="font-family:'Fredoka One',cursive;font-size:${isTop3?'13':'11'}px;color:#ffe000;text-shadow:0 0 8px rgba(255,224,0,0.4);">0 pts</div>
+          <div style="font-size:10px;color:rgba(255,255,255,0.25);">${Number(s.games_played)} jeux • x${Number(s.speed_max||1).toFixed(1)}</div>
         </div>
       </div>`;
     }).join('');
@@ -1547,8 +1699,8 @@ async function renderLeaderboard(highlightName) {
       border:1px solid ${isMe ? 'rgba(0,245,212,0.3)' : 'transparent'};
     ">
       <span style="font-size:13px;min-width:28px;">${rank}</span>
-      <span style="font-family:'Fredoka One',cursive;font-size:14px;color:rgba(255,255,255,0.9);flex:1;margin-left:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${s.username}</span>
-      <span class="lb-score-val" data-score="${s.score}" style="font-family:'Fredoka One',cursive;font-size:14px;color:#ffe000;text-shadow:0 0 8px rgba(255,224,0,0.5);">0 pts</span>
+      <span style="font-family:'Fredoka One',cursive;font-size:14px;color:rgba(255,255,255,0.9);flex:1;margin-left:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(s.username)}</span>
+      <span class="lb-score-val" data-score="${Number(s.score)}" style="font-family:'Fredoka One',cursive;font-size:14px;color:#ffe000;text-shadow:0 0 8px rgba(255,224,0,0.5);">0 pts</span>
     </div>`;
   }).join('');
 
@@ -1561,8 +1713,8 @@ async function renderLeaderboard(highlightName) {
         border:1px solid rgba(0,245,212,0.25);
       ">
         <span style="font-size:13px;min-width:28px;">#${playerRow.rank}</span>
-        <span style="font-family:'Fredoka One',cursive;font-size:14px;color:#00f5d4;flex:1;margin-left:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">👤 ${playerRow.username}</span>
-        <span class="lb-score-val" data-score="${playerRow.score}" style="font-family:'Fredoka One',cursive;font-size:14px;color:#ffe000;text-shadow:0 0 8px rgba(255,224,0,0.5);">0 pts</span>
+        <span style="font-family:'Fredoka One',cursive;font-size:14px;color:#00f5d4;flex:1;margin-left:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">👤 ${escapeHtml(playerRow.username)}</span>
+        <span class="lb-score-val" data-score="${Number(playerRow.score)}" style="font-family:'Fredoka One',cursive;font-size:14px;color:#ffe000;text-shadow:0 0 8px rgba(255,224,0,0.5);">0 pts</span>
       </div>
     </div>`;
   }
@@ -1595,6 +1747,7 @@ function confirmUsername() {
     return;
   }
   currentUsername = name.substring(0, 16);
+  inp.blur(); // referme le clavier du téléphone
   document.getElementById('screen-username').style.display = 'none';
   startGame();
 }
@@ -1629,13 +1782,13 @@ const PREGAME_EXPLANATIONS = [
   // Index 4 — FEU ROUGE / VERT
   { desc: 'Appuie dès que le feu devient vert !', controls: ['barre d\'espace'] },
   // Index 5 — DODGE
-  { desc: 'Esquive les obstacles en utilisant les touches de direction !', controls: ['flèches directionnelles'] },
+  { desc: 'Change de ligne pour esquiver les obstacles !', controls: ['souris', 'barre d\'espace'] },
   // Index 6 — BONNE COULEUR
   { desc: 'Clique sur la couleur indiquée', controls: ['souris'] },
   // Index 7 — PLUS GRAND NOMBRE
   { desc: 'Trouve le plus grand nombre !', controls: ['souris'] },
   // Index 8 — MÉMOIRE FLASH
-  { desc: 'Clique sur la cible après qu\'elle ait disparue !', controls: ['souris'] },
+  { desc: 'Clique là où était la cible quand elle a disparu !', controls: ['souris'] },
   // Index 9 — NE PAS CLIQUER
   { desc: 'N\'appuie sur aucun bouton !', controls: ['X'] },
   // Index 10 — STOPPE AU CENTRE
@@ -1645,13 +1798,13 @@ const PREGAME_EXPLANATIONS = [
   // Index 12 — BONNETEAU
   { desc: 'Sois attentif et clique sur le bon gobelet !', controls: ['souris'] },
   // Index 13 — SECOUE
-  { desc: '', controls: [] },
+  { desc: 'Frotte la tache le plus vite possible !', controls: ['souris'] },
   // Index 14 — MAINTIEN ZONE
   { desc: 'Reste dans la zone indiquée dans la jauge !', controls: ['barre d\'espace'] },
   // Index 15 — ARC & CIBLE
   { desc: 'Tire sur la cible !', controls: ['barre d\'espace'] },
   // Index 16 — ATTRAPE LA CHUTE
-  { desc: '', controls: [] },
+  { desc: 'Clique sur les étoiles, évite les bombes !', controls: ['souris'] },
   // Index 17 — SIMON DIT
   { desc: 'Répète la séquence en cliquant sur les boutons !', controls: ['souris'] },
   // Index 18 — ÉQUILIBRE
@@ -1673,7 +1826,7 @@ const PREGAME_EXPLANATIONS = [
   // Index 26 — RAPIDE OU LENT
   { desc: 'Arrête toi au centre !', controls: ['barre d\'espace'] },
   // Index 27 — MIROIR
-  { desc: '', controls: [] },
+  { desc: 'Amène les deux boules dans leur réceptacle !', controls: ['souris'] },
   // Index 28 — PIANO
   { desc: 'Répète la séquence en cliquant sur les touches !', controls: ['AZER'] },
   // Index 29 — INFLATION
@@ -1683,7 +1836,7 @@ const PREGAME_EXPLANATIONS = [
   // Index 32 — LABYRINTHE CLAVIER
   { desc: 'Mène la souris jusqu\'au fromage !', controls: ["flèches directionnelles"] },
   // Index 33 — CHAUD FROID
-  { desc: 'Plus la loupe devient rouge plus tu chauffes de l\'objet caché !', controls: [] },
+  { desc: 'Plus la loupe devient rouge, plus tu es proche de l\'objet caché !', controls: ['souris'] },
   // Index 34 — COUPE LE BON FIL
   { desc: 'Coupe le bon fil !', controls: ['souris'] },
   // Index 35 — GYROSCOPE
@@ -1707,7 +1860,7 @@ const PREGAME_EXPLANATIONS = [
   // Index 46 — DOUBLE CLIC EXACT
   { desc: 'Double clique exactement !', controls: ['souris'] },
   // Index 47 — TRAJECTOIRE
-  { desc: 'Suivez la trajectoire !', controls: ['souris'] },
+  { desc: 'Suis la trajectoire et clique là où elle va atterrir !', controls: ['souris'] },
   // Index 48 — PONG SOLO
   { desc: 'Joue au Pong !', controls: ['souris'] },
   // Index 50 — SAUTE
@@ -1725,13 +1878,13 @@ const PREGAME_EXPLANATIONS = [
   // Index 57 — MAGNÉTISME
   { desc: 'Attire les billes avec l\'aimant !', controls: ['souris'] },
   // Index 58 — PUZZLE GLISSANT
-  { desc: 'Remet dans le bon ordre !', controls: [] },
+  { desc: 'Remets les pièces dans le bon ordre !', controls: ['souris'] },
   // Index 59 — SURVIE MAXIMUM
-  { desc: 'Surive en évitant les petits coquins qui veulent ta peau !', controls: ['souris'] },
+  { desc: 'Survis en évitant les petits coquins qui veulent ta peau !', controls: ['souris'] },
   // Index 60 — PAIR OU IMPAIR
   { desc: 'Indique si le nombre est pair ou impair !', controls: ['souris'] },
   // Index 61 — SAUT EN LONGUEUR
-  { desc: 'Saute correctement !', controls: [] },
+  { desc: 'Maintiens pour charger, relâche pour sauter sur le bateau !', controls: ['souris', 'barre d\'espace'] },
   // Index 62 — ATTRAPE LE VOLEUR
   { desc: 'Mets la main sur ce satané voleur de malheur !', controls: ['souris'] },
   // Index 63 — LE PLUS RAPIDE
@@ -1745,15 +1898,15 @@ const PREGAME_EXPLANATIONS = [
   // Index 71 — CONTROLES INVERSES
   { desc: 'Atteins la cible avec les contrôles inversés !', controls: ["flèches directionnelles"] },
   // Index 72 — SORCIER
-  { desc: 'Retiens et répète la séquence !', controls: ['souris-'] },
+  { desc: 'Retiens et répète la séquence !', controls: ['souris'] },
   // Index 73 — MARÉE HAUTE
-  { desc: 'Ne coule pas !', controls: [] },
+  { desc: 'Grimpe de plateforme en plateforme, ne coule pas !', controls: ['flèches directionnelles', 'barre d\'espace'] },
   // Index 74 — CUISTO DINGO
   { desc: 'Attrape les ingrédients en faisant attention aux ordures !', controls: ["souris"] },
   // Index 75 — CHASSE AUX FANTÔMES
   { desc: 'Chasse les fantômes !', controls: ["souris"] },
   // Index 76 — ÉQUATION
-  { desc: 'Résous l\'équation !', controls: ["clavier"] },
+  { desc: 'Résous l\'équation !', controls: ["souris"] },
   // Index 77 — RÉSONANCE
   { desc: 'Appuie quand les deux balles sont synchronisées', controls: ['souris'] },
   // Index 79 — MONTRE L'HEURE
@@ -1768,7 +1921,7 @@ const PREGAME_EXPLANATIONS = [
   { desc: 'Programme le robot pour qu\'il atteigne sa cible !', controls: ['souris'] },
   // BOSS — ⚡ BATS LE BOSS
   // (utilisé pour le BOSS_GAME)
-  { desc: '', controls: [] },
+  { desc: 'Esquive ses tirs et touche-le 5 fois !', controls: ['Q / D', 'barre d\'espace'] },
   // ── FIN REMPLIR DESSOUS ──────────────────────────────────
 
 ];
@@ -1791,7 +1944,7 @@ async function showPregameScreen(game, gameIndex) {
   pregameDescEl.style.display = expl.desc ? 'block' : 'none';
 
   pregameCtrlEl.innerHTML = '';
-  (expl.controls || []).forEach(ctrl => {
+  (touchMode ? [touchLabel(game)] : expl.controls || []).forEach(ctrl => {
     const tag = document.createElement('div');
     tag.className = 'pregame-ctrl-tag';
     tag.style.borderColor = color + '55';
@@ -1936,13 +2089,47 @@ function showResult(win) {
   }, 400);
 }
 
+// ── Ressources propres à un mini-jeu ──────────────────────
+// Écouteurs et minuteries créés par un mini-jeu : clearGame() les supprime tous,
+// sinon ils continuent d'agir (victoire ou défaite) dans le mini-jeu suivant.
+let roundCleanups = [];
+
+function on(target, type, fn, options) {
+  target.addEventListener(type, fn, options);
+  roundCleanups.push(() => target.removeEventListener(type, fn, options));
+}
+function later(fn, ms) {
+  const id = setTimeout(fn, ms);
+  roundCleanups.push(() => clearTimeout(id));
+  return id;
+}
+function every(fn, ms) {
+  const id = setInterval(fn, ms);
+  roundCleanups.push(() => clearInterval(id));
+  return id;
+}
+// Attente qui ne reprend jamais si le mini-jeu est terminé entre-temps
+function pause(ms) { return new Promise(r => later(r, ms)); }
+
+// Temps écoulé depuis l'image précédente (s) : même vitesse à 60, 120 ou 144 Hz
+function frameDt(ts, lastTs) {
+  return lastTs ? Math.min((ts - lastTs) / 1000, 0.05) : 0.016;
+}
+
+// Position d'un évènement souris dans le repère du jeu (600 × 462), même réduit sur mobile
+let stageScale = 1;
+
 // ── Clear game ────────────────────────────────────────────
 function clearGame() {
+  roundCleanups.forEach(f => f());
+  roundCleanups = [];
   gameArea.innerHTML = '';
   uiLayer.innerHTML  = '';
+  uiLayer.style.pointerEvents = '';
   if (currentGame && currentGame.cleanup) currentGame.cleanup();
   currentGame = null;
   keys = {};
+  setTouchGame(null);
 }
 
 // ── Rendu des scores en chiffres pixel ───────────────────
@@ -2046,28 +2233,6 @@ async function transition() {
   });
 }
 
-// ── Mini-game result ──────────────────────────────────────
-async function endMiniGame(win) {
-  if (!state.active) return;
-  state.active = false;
-  stopTimer();
-  clearGame();
-  hideInstruction();
-  showResult(win);
-
-  if (win) {
-    state.score += Math.round(100 * state.speed);
-  } else {
-    state.lives = Math.max(0, state.lives - 1);
-  }
-  updateHUD();
-  await sleep(600);
-
-  if (state.lives <= 0) { gameOver(); return; }
-  await transition();
-  nextGame();
-}
-
 function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
 
 // ── Main flow ─────────────────────────────────────────────
@@ -2089,6 +2254,7 @@ async function nextGame() {
     lastGameIdx = MINIGAMES.indexOf(pool[idx]);
     game = pool[idx];
     gameIndex = lastGameIdx;
+    playTrack('game'); // reprend la musique normale après un boss
   }
 
   // ── PHASE 1 : Écran d'explication pré-jeu ───────────────
@@ -2100,12 +2266,21 @@ async function nextGame() {
   // ── PHASE 3 : Lancer le mini-jeu ────────────────────────
   state.active = true;
 
+  beginRound(game);
+}
+
+// Démarre réellement un mini-jeu (partie normale et mode libre)
+function beginRound(game) {
+  setTouchGame(game);
   currentGame = game.init();
+  adaptHints(game);
   const duration = (game.duration || 4) / state.speed;
   startTimer(duration, () => { if (state.active) endMiniGame(false); });
 }
 
 async function startGame() {
+  isManualMode = false;
+  hideManualBack();
   playTrack('game');
   state = { lives:3, score:0, gamesPlayed:0, speed:1, active:false };
   lastGameIdx = -1;
@@ -2134,6 +2309,8 @@ async function endMiniGame(win) {
   clearGame();
   hideInstruction();
   showResult(win);
+
+  if (isManualMode) { endManualGame(); return; }
 
   if (win) {
     state.score += Math.round(100 * state.speed);
@@ -2255,7 +2432,7 @@ MINIGAMES.push({
       label.textContent = `${count} / ${required}`;
       fill.style.width = Math.min(100, count/required*100) + '%';
       btnImg.src = 'img/bouton_presse.png';
-      setTimeout(() => btnImg.src = 'img/bouton_pas_presse.png', 100);
+      later(() => btnImg.src = 'img/bouton_pas_presse.png', 100);
       if (count >= required) { done = true; endMiniGame(true); }
     });
 
@@ -2316,10 +2493,11 @@ MINIGAMES.push({
       endMiniGame(true);
     });
 
-    let raf;
-    function loop() {
+    let raf, lastTs;
+    function loop(ts) {
       if (!state.active || done) return;
-      x += vx; y += vy;
+      const f = frameDt(ts, lastTs) * 60; lastTs = ts;
+      x += vx * f; y += vy * f;
       const maxX = W - size, maxY = GAME_H - size;
       if (x < 0) { x = 0; vx = Math.abs(vx); }
       if (x > maxX) { x = maxX; vx = -Math.abs(vx); }
@@ -2404,6 +2582,7 @@ f.appendChild(img);
 // ── 4. TIMING BAR ─────────────────────────────────────────
 MINIGAMES.push({
   instruction: 'TIMING PARFAIT !',
+  touch: 'space', touchTip: 'Touche l\'écran pour stopper',
   color: '#ffe000',
   duration: 4,
   init() {
@@ -2458,11 +2637,11 @@ MINIGAMES.push({
     uiLayer.appendChild(pressBtn);
 
     let curPos = 0, dir = 1, speed = 160 + (state.speed - 1) * 120;
-    let raf;
+    let raf, lastTs;
 
     function loop(ts) {
       if (!state.active || done) return;
-      curPos += dir * speed * 0.016;
+      curPos += dir * speed * frameDt(ts, lastTs); lastTs = ts;
       if (curPos >= barW - 24) { curPos = barW - 24; dir = -1; }
       if (curPos <= 0) { curPos = 0; dir = 1; }
       cursorImg.style.left = px(curPos);
@@ -2480,7 +2659,7 @@ MINIGAMES.push({
     }
 
     pressBtn.addEventListener('click', tryStop);
-    document.addEventListener('keydown', function kd(e) {
+    on(document, 'keydown', function kd(e) {
       if (e.code === 'Space') { tryStop(); document.removeEventListener('keydown', kd); }
     });
 
@@ -2491,6 +2670,7 @@ MINIGAMES.push({
 // ── 5. FEU ROUGE / VERT ───────────────────────────────────
 MINIGAMES.push({
   instruction: 'APPUIE AU VERT !',
+  touch: 'space', touchTip: 'Touche l\'écran dès que c\'est vert',
   color: '#00ff88',
   duration: 4,
   init() {
@@ -2560,15 +2740,15 @@ MINIGAMES.push({
     uiLayer.appendChild(hint);
 
     // Séquence
-    setTimeout(() => {
+    later(() => {
       feuImg.src = 'img/feu_jaune.png';
 
       const delay = (600 + Math.random()*1400) / state.speed;
-      setTimeout(() => {
+      later(() => {
         feuImg.src = 'img/feu_vert.png';
         isGreen = true;
 
-        setTimeout(() => { if (!done && state.active) endMiniGame(false); }, 700/state.speed);
+        later(() => { if (!done && state.active) endMiniGame(false); }, 700/state.speed);
       }, delay);
     }, 400);
 
@@ -2579,9 +2759,9 @@ MINIGAMES.push({
     }
 
     housing.addEventListener('click', tryPress);
-    gameArea.addEventListener('click', tryPress);
-    uiLayer.addEventListener('click', tryPress);
-    document.addEventListener('keydown', function kd(e) {
+    on(gameArea, 'click', tryPress);
+    on(uiLayer, 'click', tryPress);
+    on(document, 'keydown', function kd(e) {
       if (e.code==='Space') { tryPress(); document.removeEventListener('keydown',kd); }
     });
 
@@ -2592,6 +2772,7 @@ MINIGAMES.push({
 // ── 6. DODGE ──────────────────────────────────────────────
 MINIGAMES.push({
   instruction: 'ÉVITE !',
+  touch: 'space', touchTip: 'Touche l\'écran pour changer de ligne',
   color: '#a259ff',
   duration: 5,
   init() {
@@ -2646,17 +2827,19 @@ MINIGAMES.push({
     }
 
     uiLayer.style.pointerEvents = 'all';
-    uiLayer.addEventListener('click', switchLane);
-    document.addEventListener('keydown', function kd(e) {
+    on(uiLayer, 'click', switchLane);
+    on(document, 'keydown', function kd(e) {
       if (e.code==='Space'||e.code==='ArrowUp'||e.code==='ArrowDown'||e.code==='KeyW'||e.code==='KeyS')
         switchLane();
     });
 
-    let lastSpawn = 0, raf;
+    let lastSpawn = 0, raf, lastTs;
     const spawnInterval = 1100 / state.speed;
 
     function loop(ts) {
       if (!state.active || done) return;
+
+      const dt = frameDt(ts, lastTs); lastTs = ts;
 
       // Spawn obstacle
       if (ts - lastSpawn > spawnInterval) {
@@ -2682,7 +2865,7 @@ MINIGAMES.push({
 
       for (let i = obsList.length-1; i >= 0; i--) {
         const o = obsList[i];
-        o.x -= obsSpeed * 0.016;
+        o.x -= obsSpeed * dt;
         o.el.style.left = px(o.x);
         if (o.x < -obsW) { o.el.remove(); obsList.splice(i,1); continue; }
 
@@ -2697,7 +2880,7 @@ MINIGAMES.push({
     }
 
     // Win si survie
-    setTimeout(() => { if (!done && state.active) { done=true; endMiniGame(true); } }, 4800/state.speed);
+    later(() => { if (!done && state.active) { done=true; endMiniGame(true); } }, 4800/state.speed);
 
     raf = requestAnimationFrame(loop);
     return { cleanup() {
@@ -2710,7 +2893,7 @@ MINIGAMES.push({
 
 // ── 7. BONNE COULEUR ──────────────────────────────────────
 MINIGAMES.push({
-  instruction: '',
+  instruction: 'BONNE COULEUR !',
   color: '#ff3cac',
   duration: 4,
   init() {
@@ -2738,10 +2921,13 @@ MINIGAMES.push({
     // Set instruction dynamically
     document.getElementById('instruction').textContent = `CLIQUE : ${colors[correctIdx].name}`;
 
+    const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+    const colorGap = (h1, h2) => { const a = rgb(h1), b = rgb(h2); return Math.hypot(a[0]-b[0], a[1]-b[1], a[2]-b[2]); };
     const pool = [correctIdx];
     while (pool.length < count) {
       let ri = Math.floor(Math.random()*colors.length);
-      if (!used.has(ri)) { used.add(ri); pool.push(ri); }
+      // Pas deux teintes quasi identiques (jaune/or, gris/argent...)
+      if (!used.has(ri) && pool.every(ci => colorGap(colors[ci].hex, colors[ri].hex) > 100)) { used.add(ri); pool.push(ri); }
     }
     // Shuffle
     for (let i=pool.length-1;i>0;i--) { let j=Math.floor(Math.random()*(i+1)); [pool[i],pool[j]]=[pool[j],pool[i]]; }
@@ -2807,8 +2993,7 @@ MINIGAMES.push({
       const btn = makeDiv('num-btn', {
         width:px(btnW), height:px(btnH),
         left: px(startX + i*(btnW+gap)), top: '50%',
-        transform: 'translateY(-50%)',
-        border: isOk ? '2px solid rgba(255,255,255,0.0)' : '2px solid rgba(255,255,255,0.1)'
+        transform: 'translateY(-50%)'
       });
       btn.textContent = v;
       uiLayer.appendChild(btn);
@@ -2855,7 +3040,7 @@ MINIGAMES.push({
     uiLayer.appendChild(hint);
 
     const showTime = Math.max(500, 900/state.speed);
-    setTimeout(() => {
+    later(() => {
       target.style.transition = 'opacity 0.2s';
       target.style.opacity = '0';
       hint.textContent = 'Clique là où elle était !';
@@ -2863,11 +3048,11 @@ MINIGAMES.push({
       phase = 'click';
     }, showTime);
 
-    gameArea.addEventListener('click', function onClick(e) {
+    on(gameArea, 'click', function onClick(e) {
       if(phase!=='click'||done||!state.active) return;
       done = true;
       const rect = gameArea.getBoundingClientRect();
-      const cx = e.clientX - rect.left, cy = e.clientY - rect.top;
+      const cx = (e.clientX - rect.left) / stageScale, cy = (e.clientY - rect.top) / stageScale;
       const dist = Math.hypot(cx-(tx+size/2), cy-(ty+size/2));
       const threshold = Math.max(35, 70/Math.sqrt(state.speed));
       // Show where it was
@@ -2923,32 +3108,25 @@ MINIGAMES.push({
 
     // Win if survive
     const winTime = 3600 / state.speed;
-    const winTimer = setTimeout(() => {
+    const winTimer = later(() => {
       if(!done && state.active) { done=true; endMiniGame(true); }
     }, winTime);
 
-    // Any click = lose
-// Any click = lose (délai 200ms pour ignorer le clic de lancement)
+        // Any click = lose (délai 200ms pour ignorer le clic de lancement)
     let clickEnabled = false;
-    const enableTimer = setTimeout(() => { clickEnabled = true; }, 200);
+    const enableTimer = later(() => { clickEnabled = true; }, 200);
 
     function onClick() {
       if(!clickEnabled || done || !state.active) return;
       done=true; clearTimeout(winTimer);
       endMiniGame(false);
     }
-    document.addEventListener('click', onClick);
+    on(document, 'click', onClick);
 
     return { cleanup() {
       cancelAnimationFrame(raf);
       clearTimeout(winTimer);
       clearTimeout(enableTimer);
-      document.removeEventListener('click', onClick);
-    }};
-
-    return { cleanup() {
-      cancelAnimationFrame(raf);
-      clearTimeout(winTimer);
       document.removeEventListener('click', onClick);
     }};
   }
@@ -2957,6 +3135,7 @@ MINIGAMES.push({
 // ── 11. STOPPE AU CENTRE ──────────────────────────────────
 MINIGAMES.push({
   instruction: 'STOPPE AU CENTRE !',
+  touch: 'space', touchTip: 'Touche l\'écran pour stopper',
   color: '#00f5d4',
   duration: 4,
   init() {
@@ -3009,11 +3188,11 @@ MINIGAMES.push({
     pressBtn.textContent = '⚡ STOP !';
     uiLayer.appendChild(pressBtn);
 
-    let curPos = 0, dir = 1, speed = 160 + (state.speed - 1) * 120, raf;
+    let curPos = 0, dir = 1, speed = 160 + (state.speed - 1) * 120, raf, lastTs;
 
-    function loop() {
+    function loop(ts) {
       if(!state.active||done) return;
-      curPos += dir*speed*0.016;
+      curPos += dir * speed * frameDt(ts, lastTs); lastTs = ts;
       if(curPos>=barW-32) {curPos=barW-32;dir=-1;}
       if(curPos<=0)        {curPos=0;dir=1;}
       cursor.style.left = px(barX + curPos - 16);
@@ -3032,7 +3211,7 @@ MINIGAMES.push({
     }
 
     pressBtn.addEventListener('click', tryStop);
-    document.addEventListener('keydown', function kd(e) {
+    on(document, 'keydown', function kd(e) {
       if(e.code==='Space') {tryStop(); document.removeEventListener('keydown',kd);}
     });
 
@@ -3043,6 +3222,7 @@ MINIGAMES.push({
 // ── 14. SCROLL DE LA MOLETTE ──────────────────────────────
 MINIGAMES.push({
   instruction: 'SCROLLE VERS LE HAUT !',
+  touch: 'scroll', touchTip: 'Balaye vers le haut, encore et encore',
   color: '#dc3a3a',
   duration: 4,
   init() {
@@ -3156,7 +3336,7 @@ MINIGAMES.push({
       }
     }
 
-    document.getElementById('wrapper').addEventListener('wheel', onWheel, { passive: false });
+    on(document.getElementById('wrapper'), 'wheel', onWheel, { passive: false });
 
     return {
       cleanup() {
@@ -3246,16 +3426,16 @@ MINIGAMES.push({
       // Déplacer la balle si elle est sous un des deux gobelets
       ball.style.left = px(positions[slotOfCup[ballCup]] - 18);
 
-      setTimeout(callback || (() => {}), duration);
+      later(callback || (() => {}), duration);
     }
 
     async function sequence() {
-      await sleep(900);
+      await pause(900);
       statusLabel.textContent = '...';
 
       // Cacher la balle
       ball.style.opacity = '0';
-      await sleep(300);
+      await pause(300);
 
       // Mélanger
       const shuffles = 3 + Math.round(state.speed * 2);
@@ -3263,14 +3443,14 @@ MINIGAMES.push({
       statusLabel.textContent = '👀';
 
       for (let s = 0; s < shuffles; s++) {
-        await sleep(shuffleDelay);
+        await pause(shuffleDelay);
         let a = Math.floor(Math.random() * 3);
         let b;
         do { b = Math.floor(Math.random() * 3); } while (b === a);
         await new Promise(resolve => swap(a, b, shuffleDelay * 0.9, resolve));
       }
 
-      await sleep(200);
+      await pause(200);
 
       transEl.style.pointerEvents = 'none';
       transEl.style.opacity = '0';
@@ -3304,7 +3484,7 @@ MINIGAMES.push({
 
         // Lever tous les gobelets
         cups.forEach((c, ci) => {
-          setTimeout(() => { c.style.top = px(baseY - 80); }, ci * 120);
+          later(() => { c.style.top = px(baseY - 80); }, ci * 120);
         });
 
         // Révéler la balle
@@ -3316,7 +3496,7 @@ MINIGAMES.push({
           ? 'drop-shadow(0 0 20px rgba(0,245,212,0.9))'
           : 'drop-shadow(0 0 20px rgba(255,60,172,0.9))';
 
-        setTimeout(() => endMiniGame(isCorrect), 500);
+        later(() => endMiniGame(isCorrect), 500);
       });
     });
 
@@ -3327,6 +3507,7 @@ MINIGAMES.push({
 // ── 16. SECOUE LE CURSEUR ─────────────────────────────────
 MINIGAMES.push({
   instruction: 'SECOUE !',
+  touchTip: 'Frotte vite avec le doigt !',
   color: '#ff6b35',
   duration: 4,
   init() {
@@ -3447,8 +3628,8 @@ MINIGAMES.push({
     function onMouseMove(e) {
       if (done || !state.active) return;
       const rect = gameArea.getBoundingClientRect();
-      const mx = e.clientX - rect.left;
-      const my = e.clientY - rect.top;
+      const mx = (e.clientX - rect.left) / stageScale;
+      const my = (e.clientY - rect.top) / stageScale;
 
       // Déplacer l'éponge
       sponge.style.left = px(mx);
@@ -3489,7 +3670,7 @@ MINIGAMES.push({
     }
 
     // Suivre aussi hors de gameArea pour ne pas perdre le curseur
-    document.addEventListener('mousemove', onMouseMove);
+    on(document, 'mousemove', onMouseMove);
 
     return {
       cleanup() {
@@ -3506,6 +3687,7 @@ MINIGAMES.push({
 // ── 17. MAINTIEN DANS LA ZONE (ESPACE) ───────────────────
 MINIGAMES.push({
   instruction: 'RESTE DANS LA ZONE !',
+  touch: 'hold', touchTip: 'Maintiens = monte | Relâche = descend',
   color: '#a259ff',
   duration: 5,
   init() {
@@ -3655,6 +3837,7 @@ cursorEl.appendChild(nuageImg);
 // ── 18. ARC ET CIBLE ──────────────────────────────────────
 MINIGAMES.push({
   instruction: 'TIRE À L\'ARC !',
+  touch: 'space', touchTip: 'Touche l\'écran quand la cible est alignée',
   color: '#ffe000',
   duration: 5,
   init() {
@@ -3662,7 +3845,8 @@ MINIGAMES.push({
     let fired = false;
 
     const arcX = 80;
-    const arcY = 40 + Math.floor(Math.random() * (GAME_H - 80));
+    // Le centre de la cible va de 90 à GAME_H-90 : l'arc doit rester dans cette plage
+    const arcY = 95 + Math.floor(Math.random() * (GAME_H - 190));
 
     const targetW = 160, targetH = 160;
     let targetY = GAME_H / 2 - targetH / 2;
@@ -3757,7 +3941,7 @@ MINIGAMES.push({
     }
 
     fireBtn.addEventListener('click', fire);
-    document.addEventListener('keydown', function kd(e) {
+    on(document, 'keydown', function kd(e) {
       if (e.code === 'Space') { fire(); document.removeEventListener('keydown', kd); }
     });
 
@@ -3793,7 +3977,7 @@ MINIGAMES.push({
           cibleImg.style.filter = hit
             ? 'drop-shadow(0 0 16px rgba(0,245,212,1))'
             : 'drop-shadow(0 0 16px rgba(255,60,172,1))';
-          setTimeout(() => endMiniGame(hit), 400);
+          later(() => endMiniGame(hit), 400);
           return;
         }
 
@@ -3822,7 +4006,8 @@ MINIGAMES.push({
   init() {
     let done = false;
     let score = 0;
-    const needed = Math.max(2, Math.round(3 * state.speed));
+    const needed = Math.min(4, Math.round(3 * state.speed)); // reste faisable à x2.5
+    let lastWasBomb = true; // jamais deux bombes de suite
     const items = [];
     let spawnInterval = Math.max(500, 900 / state.speed);
     let lastSpawn = 0;
@@ -3846,14 +4031,17 @@ MINIGAMES.push({
     hint.textContent = '⭐ = bien  💣 = perdu';
     uiLayer.appendChild(hint);
 
-    let raf;
+    let raf, lastTs;
     function loop(ts) {
       if (!state.active || done) return;
+
+      const dt = frameDt(ts, lastTs); lastTs = ts;
 
       // Spawn
       if (ts - lastSpawn > spawnInterval) {
         lastSpawn = ts;
-        const isBomb = Math.random() < 0.35;
+        const isBomb = !lastWasBomb && Math.random() < 0.5;
+        lastWasBomb = isBomb;
 const x = 30 + Math.random() * (W - 60);
 const size = 48;
 
@@ -3879,7 +4067,7 @@ el.appendChild(img);
       // Move & check
       for (let i = items.length - 1; i >= 0; i--) {
         const item = items[i];
-        item.y += item.vy * 0.016;
+        item.y += item.vy * dt;
         item.el.style.top = px(item.y);
 
         if (item.y > GAME_H + 20) {
@@ -3892,7 +4080,7 @@ el.appendChild(img);
     }
     raf = requestAnimationFrame(loop);
 
-    uiLayer.addEventListener('click', function onClick(e) {
+    on(uiLayer, 'click', function onClick(e) {
       if (done || !state.active) return;
       const target = e.target.closest('[data-bad]');
       if (!target) return;
@@ -3983,12 +4171,12 @@ MINIGAMES.push({
         btns[idx].style.transform = 'scale(1.08)';
         btns[idx].style.boxShadow = `0 0 24px ${colors[idx]}, 0 4px 0 rgba(0,0,0,0.3)`;
         btns[idx].querySelector('img').style.border = `2px solid ${colors[idx]}`;
-        setTimeout(() => {
+        later(() => {
           btns[idx].style.background = colors[idx] + '22';
           btns[idx].style.transform = 'scale(1)';
           btns[idx].style.boxShadow = `0 4px 0 rgba(0,0,0,0.3)`;
           btns[idx].querySelector('img').style.border = '2px solid rgba(255,255,255,0.2)';
-          setTimeout(resolve, 80);
+          later(resolve, 80);
         }, duration);
       });
     }
@@ -3997,11 +4185,11 @@ MINIGAMES.push({
       showing = true;
       clickable = false;
       statusLabel.textContent = '👀 Regarde...';
-      await sleep(400);
+      await pause(400);
       const speed = Math.max(150, 400 / state.speed);
       for (const idx of sequence) {
         await flash(idx, speed);
-        await sleep(80);
+        await pause(80);
       }
       showing = false;
       clickable = true;
@@ -4020,7 +4208,7 @@ MINIGAMES.push({
       for (let r = 0; r < rounds && !done; r++) {
         await addAndShow();
         await new Promise(resolve => {
-          const checkDone = setInterval(() => {
+          const checkDone = every(() => {
             if (done || playerStep >= sequence.length) {
               clearInterval(checkDone);
               resolve();
@@ -4028,7 +4216,7 @@ MINIGAMES.push({
           }, 50);
         });
         if (done) return;
-        await sleep(300);
+        await pause(300);
       }
       if (!done) {
         done = true;
@@ -4072,6 +4260,7 @@ MINIGAMES.push({
 // en bougeant la souris horizontalement
 MINIGAMES.push({
   instruction: 'ÉQUILIBRE !',
+  touch: 'move', touchTip: 'Glisse à gauche / à droite pour incliner la barre',
   color: '#00f5d4',
   duration: 8,
   init() {
@@ -4138,9 +4327,9 @@ MINIGAMES.push({
     function onMouseMove(e) {
       if (done || !state.active) return;
       const rect = gameArea.getBoundingClientRect();
-      mouseX = e.clientX - rect.left;
+      mouseX = (e.clientX - rect.left) / stageScale;
     }
-    gameArea.addEventListener('mousemove', onMouseMove);
+    on(gameArea, 'mousemove', onMouseMove);
 
     let raf;
     function loop(ts) {
@@ -4153,7 +4342,7 @@ MINIGAMES.push({
 
       const g = 700 * state.speed;
       ballVel += Math.sin(angle) * g * dt;
-      ballVel *= 0.99;
+      ballVel *= Math.pow(0.99, dt * 60);
       ballPos += ballVel * dt;
 
       if (Math.abs(ballPos) > platW / 2 + BALL_R) {
@@ -4269,7 +4458,7 @@ MINIGAMES.push({
 
         // Petit effet de scale
         holeImgs[idx].style.transform = 'scale(1.3)';
-        setTimeout(() => { holeImgs[idx].style.transform = 'scale(1)'; }, 150);
+        later(() => { holeImgs[idx].style.transform = 'scale(1)'; }, 150);
 
         activeHoles.delete(idx);
         score++;
@@ -4280,7 +4469,7 @@ MINIGAMES.push({
       holeImgs[idx].addEventListener('click', onClick);
 
       // Disparaître auto
-      const disappearTimer = setTimeout(() => {
+      const disappearTimer = later(() => {
         if (!clicked) {
           holeImgs[idx].removeEventListener('click', onClick);
           holeImgs[idx].src = 'img/trou.png';
@@ -4300,6 +4489,7 @@ MINIGAMES.push({
 // Tracer une ligne de A à B sans sortir du chemin
 MINIGAMES.push({
   instruction: 'SUIS LE CHEMIN !',
+  touchTip: 'Pose le doigt sur la souris et trace jusqu\'au fromage',
   color: '#ff6b35',
   duration: 6,
   init() {
@@ -4318,7 +4508,9 @@ MINIGAMES.push({
       x: 60 + i * 115 + Math.random() * 40 - 20,
       y: 80 + Math.random() * 220
     }));
-    const pathTolerance = Math.max(18, 30 / state.speed);
+    // Au doigt : chemin plus large, sinon il fait à peine 1 cm à l'écran
+    const pathTolerance = touchMode ? Math.max(30, 42 / state.speed) : Math.max(18, 30 / state.speed);
+    const grabRadius = touchMode ? 44 : 20;
 
     // Dessiner le chemin guide
     let d = `M ${waypoints[0].x} ${waypoints[0].y}`;
@@ -4377,7 +4569,7 @@ svg.appendChild(startImg); svg.appendChild(endImg);
       fontSize:'12px', color:'rgba(255,255,255,0.3)',
       pointerEvents:'none', whiteSpace:'nowrap'
     });
-    hint.textContent = 'Maintiens le clic sur GO et trace jusqu\'à 🏁';
+    hint.textContent = 'Maintiens le clic sur la souris et trace jusqu\'au fromage';
     uiLayer.appendChild(hint);
 
     // Trouver le point le plus proche sur le chemin
@@ -4398,8 +4590,8 @@ svg.appendChild(startImg); svg.appendChild(endImg);
     svg.addEventListener('mousedown', e => {
       if (done || !state.active) return;
       const rect = svg.getBoundingClientRect();
-      const mx = e.clientX-rect.left, my = e.clientY-rect.top;
-      if (Math.hypot(mx-waypoints[0].x, my-waypoints[0].y) < 20) {
+      const mx = (e.clientX - rect.left) / stageScale, my = (e.clientY - rect.top) / stageScale;
+      if (Math.hypot(mx-waypoints[0].x, my-waypoints[0].y) < grabRadius) {
         drawing = true;
         playerPath = `M ${mx} ${my}`;
         dot.setAttribute('opacity','1');
@@ -4409,7 +4601,7 @@ svg.appendChild(startImg); svg.appendChild(endImg);
     svg.addEventListener('mousemove', e => {
       if (!drawing || done || !state.active) return;
       const rect = svg.getBoundingClientRect();
-      const mx = e.clientX-rect.left, my = e.clientY-rect.top;
+      const mx = (e.clientX - rect.left) / stageScale, my = (e.clientY - rect.top) / stageScale;
       if (!onPath(mx,my)) {
         drawing = false;
         done = true;
@@ -4421,7 +4613,7 @@ svg.appendChild(startImg); svg.appendChild(endImg);
       playerLine.setAttribute('d', playerPath);
       dot.setAttribute('cx', mx); dot.setAttribute('cy', my);
 
-      if (Math.hypot(mx-waypoints[4].x, my-waypoints[4].y) < 20) {
+      if (Math.hypot(mx-waypoints[4].x, my-waypoints[4].y) < (touchMode ? 30 : 20)) {
         reached = true; drawing = false; done = true;
         playerLine.setAttribute('stroke','#00f5d4');
         endMiniGame(true);
@@ -4438,7 +4630,8 @@ svg.appendChild(startImg); svg.appendChild(endImg);
 
 // ── 24. CASSE-BRIQUES ─────────────────────────────────────
 MINIGAMES.push({
-  instruction: 'Ne fait pas tomber la balle !',
+  instruction: 'Ne fais pas tomber la balle !',
+  touch: 'move', touchTip: 'Glisse le doigt pour bouger la raquette',
   color: '#ff3cac',
   duration: 7,
   init() {
@@ -4487,13 +4680,13 @@ MINIGAMES.push({
 
     function onMouseMove(e) {
       const rect = gameArea.getBoundingClientRect();
-      padX = Math.max(PAD_W/2, Math.min(W-PAD_W/2, e.clientX-rect.left));
+      padX = Math.max(PAD_W/2, Math.min(W-PAD_W/2, (e.clientX - rect.left) / stageScale));
     }
-    gameArea.addEventListener('mousemove', onMouseMove);
+    on(gameArea, 'mousemove', onMouseMove);
 
-    function onKey() {
-      if (keys['ArrowLeft']||keys['KeyA']) padX = Math.max(PAD_W/2, padX-12);
-      if (keys['ArrowRight']||keys['KeyD']) padX = Math.min(W-PAD_W/2, padX+12);
+    function onKey(dt) {
+      if (keys['ArrowLeft']||keys['KeyA']) padX = Math.max(PAD_W/2, padX-720*dt);
+      if (keys['ArrowRight']||keys['KeyD']) padX = Math.min(W-PAD_W/2, padX+720*dt);
     }
 
     let lastTs, raf;
@@ -4501,7 +4694,7 @@ MINIGAMES.push({
       if (!state.active||done) return;
       const dt = lastTs ? Math.min((ts-lastTs)/1000,0.04) : 0.016;
       lastTs = ts;
-      onKey();
+      onKey(dt);
 
       bx += vx*dt; by += vy*dt;
 
@@ -4535,7 +4728,7 @@ MINIGAMES.push({
     }
     raf = requestAnimationFrame(loop);
 
-    const winTimer = setTimeout(() => {
+    const winTimer = later(() => {
       if (!done && state.active) { done = true; endMiniGame(true); }
     }, (7 / state.speed) * 1000 - 200);
 
@@ -4614,15 +4807,16 @@ MINIGAMES.push({
         e.preventDefault();
       });
 
-      document.addEventListener('mousemove', e => {
+      on(document, 'mousemove', e => {
         if (!dragging || done) return;
-        ball.style.left = px(origLeft + e.clientX - startX);
-        ball.style.top  = px(origTop  + e.clientY - startY);
+        ball.style.left = px(origLeft + (e.clientX - startX) / stageScale);
+        ball.style.top  = px(origTop  + (e.clientY - startY) / stageScale);
       });
 
-      document.addEventListener('mouseup', e => {
+      on(document, 'mouseup', e => {
         if (!dragging) return;
         dragging = false;
+        if (done || !state.active) return;
         ball.style.zIndex = '';
         ball.style.transition = 'transform 0.1s';
 
@@ -4633,6 +4827,7 @@ MINIGAMES.push({
           const bl = parseInt(bin.style.left), bb = GAME_H - 30 - 70;
           if (bx > bl && bx < bl+100 && by > bb && by < bb+70) {
             if (bin.dataset.color === ball.dataset.color) {
+              ball.style.pointerEvents = 'none'; // sinon le ballon rangé compte deux fois
               ball.style.opacity = '0';
               ball.style.transform = 'scale(0)';
               bin.style.background = colorDefs.find(c=>c.name===ball.dataset.color).bg + '44';
@@ -4658,6 +4853,7 @@ MINIGAMES.push({
 // ── 26. ESQUIVE VERTICALE ─────────────────────────────────
 MINIGAMES.push({
   instruction: 'PASSE PAR LES TROUS !',
+  touch: 'move', touchTip: 'Glisse le doigt pour bouger',
   color: '#a259ff',
   duration: 6,
   init() {
@@ -4692,15 +4888,15 @@ MINIGAMES.push({
 
     function onMouseMove(e) {
       const rect = gameArea.getBoundingClientRect();
-      playerX = Math.max(PLAYER_W/2, Math.min(W-PLAYER_W/2, e.clientX-rect.left));
+      playerX = Math.max(PLAYER_W/2, Math.min(W-PLAYER_W/2, (e.clientX - rect.left) / stageScale));
     }
-    gameArea.addEventListener('mousemove', onMouseMove);
+    on(gameArea, 'mousemove', onMouseMove);
 
     let lastTs, raf;
 
     function loop(ts) {
       if (!state.active||done) return;
-      const dt = lastTs?(ts-lastTs)/1000:0.016; lastTs=ts;
+      const dt = frameDt(ts, lastTs); lastTs=ts;
 
       if (keys['ArrowLeft']||keys['KeyA']) playerX=Math.max(PLAYER_W/2, playerX-220*dt);
       if (keys['ArrowRight']||keys['KeyD']) playerX=Math.min(W-PLAYER_W/2, playerX+220*dt);
@@ -4750,7 +4946,7 @@ MINIGAMES.push({
     }
     raf = requestAnimationFrame(loop);
 
-    const winTimer = setTimeout(() => {
+    const winTimer = later(() => {
       if (!done && state.active) { done=true; endMiniGame(true); }
     }, (6 / state.speed) * 1000 - 200);
 
@@ -4896,7 +5092,7 @@ MINIGAMES.push({
         if (done||!state.active) return;
         if (n===next) {
           btn.style.transform='scale(1.4)'; btn.style.opacity='0';
-          setTimeout(()=>btn.remove(),200);
+          later(()=>btn.remove(),200);
           next--;
           // Highlight le suivant
           if (next>=1 && btnMap[next]) {
@@ -4921,6 +5117,7 @@ MINIGAMES.push({
 // La barre va soit TRÈS vite soit TRÈS lentement
 MINIGAMES.push({
   instruction: 'RAPIDE OU LENT ?',
+  touch: 'space', touchTip: 'Touche l\'écran pour arrêter',
   color: '#a259ff',
   duration: 5,
   init() {
@@ -4998,10 +5195,10 @@ MINIGAMES.push({
     pressBtn.textContent = '⏸ ARRÊTE !';
     uiLayer.appendChild(pressBtn);
 
-    let pct=0, raf;
-    function loop() {
+    let pct=0, raf, lastTs;
+    function loop(ts) {
       if (!state.active||done) return;
-      pct = Math.min(1, pct + speed * 0.016);
+      pct = Math.min(1, pct + speed * frameDt(ts, lastTs)); lastTs = ts;
       fill.style.width = (pct*100)+'%';
       if (pct >= 1) { done=true; endMiniGame(pct>=SUCCESS_MIN&&pct<=SUCCESS_MAX); return; }
       raf = requestAnimationFrame(loop);
@@ -5016,7 +5213,7 @@ MINIGAMES.push({
       endMiniGame(ok);
     }
     pressBtn.addEventListener('click', tryStop);
-    document.addEventListener('keydown', function kd(e) {
+    on(document, 'keydown', function kd(e) {
       if(e.code==='Space'){tryStop(); document.removeEventListener('keydown',kd);}
     });
     return {cleanup(){cancelAnimationFrame(raf);}};
@@ -5028,6 +5225,7 @@ MINIGAMES.push({
 // Amener les deux dans leur zone respective
 MINIGAMES.push({
   instruction: 'GUIDE LES JUMEAUX !',
+  touch: 'move', touchTip: 'Glisse le doigt : les deux bougent en miroir',
   color: '#ff3cac',
   duration: 6,
   init() {
@@ -5095,15 +5293,15 @@ MINIGAMES.push({
     function onMouseMove(e){
       if(done||!state.active) return;
       const rect=gameArea.getBoundingClientRect();
-      px=Math.max(R,Math.min(W-R,e.clientX-rect.left));
-      py=Math.max(R,Math.min(GAME_H-R,e.clientY-rect.top));
+      px=Math.max(R,Math.min(W-R,(e.clientX - rect.left) / stageScale));
+      py=Math.max(R,Math.min(GAME_H-R,(e.clientY - rect.top) / stageScale));
     }
-    gameArea.addEventListener('mousemove',onMouseMove);
+    on(gameArea, 'mousemove',onMouseMove);
 
     let lastTs,raf;
     function loop(ts){
       if(!state.active||done) return;
-      const dt=lastTs?(ts-lastTs)/1000:0.016; lastTs=ts;
+      const dt=frameDt(ts, lastTs); lastTs=ts;
       const spd=180;
       if(keys['ArrowLeft']||keys['KeyA'])  px=Math.max(R,px-spd*dt);
       if(keys['ArrowRight']||keys['KeyD']) px=Math.min(W-R,px+spd*dt);
@@ -5207,10 +5405,10 @@ MINIGAMES.push({
         if(img) {
           img.style.filter=`brightness(1.8) drop-shadow(0 0 16px ${keyColors[idx]})`;
         }
-        setTimeout(()=>{
+        later(()=>{
           keyEls[idx].style.transform='translateY(-40%)';
           if(img) img.style.filter='none';
-          setTimeout(resolve,60);
+          later(resolve,60);
         },duration);
       });
     }
@@ -5218,11 +5416,11 @@ MINIGAMES.push({
     async function playSequence(){
       clickable=false;
       statusLabel.textContent='👂 Écoute...';
-      await sleep(400);
+      await pause(400);
       const speed=Math.max(150,350/state.speed);
       for(const idx of sequence){
         await pressKey(idx,speed);
-        await sleep(60);
+        await pause(60);
       }
       clickable=true;
       playerIdx=0;
@@ -5250,12 +5448,11 @@ MINIGAMES.push({
     });
 
     // Keyboard
-    document.addEventListener('keydown',function kd(e){
+    on(document, 'keydown',function kd(e){
       if(!clickable||done||!state.active) return;
-      const map={'KeyQ':0,'KeyW':1,'KeyE':2,'KeyR':3};
-      if(map[e.code]!==undefined){
-        keyEls[map[e.code]].click();
-      }
+      // e.key = la lettre tapée : marche en AZERTY comme en QWERTY
+      const i=keys2.indexOf(e.key.toUpperCase());
+      if(i>=0 && !e.repeat) keyEls[i].click();
     });
 
     return{cleanup(){}};
@@ -5352,7 +5549,7 @@ MINIGAMES.push({
         balloonImg.style.opacity='0';
         balloonImg.style.transform='scale(1.5)';
         balloonImg.style.transition='all 0.15s';
-        setTimeout(()=>endMiniGame(false),200);
+        later(()=>endMiniGame(false),200);
         return;
       }
       if(size>=target && size<=maxSize){
@@ -5382,9 +5579,9 @@ MINIGAMES.push({
       if(inZone) {
         balloonImg.style.filter = 'drop-shadow(0 0 20px rgba(0,245,212,0.9))';
       }
-      setTimeout(()=>endMiniGame(inZone), 150);
+      later(()=>endMiniGame(inZone), 150);
     });
-    document.addEventListener('keydown',function kd(e){
+    on(document, 'keydown',function kd(e){
       if(e.code==='Space'){stopBtn.click(); document.removeEventListener('keydown',kd);}
     });
 
@@ -5437,7 +5634,7 @@ MINIGAMES.push({
         const nVal = parseInt(btn.dataset.n);
         if (nVal === nextExpected) {
           btn.style.transform = 'scale(1.5)'; btn.style.opacity = '0';
-          setTimeout(() => btn.remove(), 200);
+          later(() => btn.remove(), 200);
           nextExpected++;
           const nextBtn = uiLayer.querySelector(`[data-n="${nextExpected}"]`);
           if (nextBtn) {
@@ -5461,6 +5658,7 @@ MINIGAMES.push({
 // Mini-labyrinthe procédural avec chemin garanti
 MINIGAMES.push({
   instruction: 'TROUVE LA SORTIE !',
+  touch: 'dpad', swipe: true, touchTip: 'Flèches ou balayage',
   color: '#a259ff',
   get duration() { return Math.max(8, 6 * state.speed); },
   init() {
@@ -5551,7 +5749,7 @@ goalImg.setAttribute('height', CELL-2);
         if(pr===goalR&&pc===goalC){done=true;endMiniGame(true);}
       }
     }
-    document.addEventListener('keydown',onKey);
+    on(document, 'keydown',onKey);
     return{cleanup(){document.removeEventListener('keydown',onKey);}};
   }
 });
@@ -5561,6 +5759,7 @@ goalImg.setAttribute('height', CELL-2);
 // si on est proche (rouge chaud) ou loin (bleu froid)
 MINIGAMES.push({
   instruction: 'TROUVE L\'OBJET CACHÉ !',
+  touch: 'move', touchTip: 'Glisse le doigt pour déplacer la loupe',
   color: '#ff6b35',
   duration: 6,
   init() {
@@ -5600,7 +5799,7 @@ MINIGAMES.push({
     function onMouseMove(e){
       if(done||!state.active) return;
       const rect=gameArea.getBoundingClientRect();
-      const mx=e.clientX-rect.left, my=e.clientY-rect.top;
+      const mx=(e.clientX - rect.left) / stageScale, my=(e.clientY - rect.top) / stageScale;
       cursor.style.left=px(mx); cursor.style.top=px(my);
 
       const dist=Math.hypot(mx-tx, my-ty);
@@ -5624,7 +5823,7 @@ MINIGAMES.push({
         endMiniGame(true);
       }
     }
-    gameArea.addEventListener('mousemove',onMouseMove);
+    on(gameArea, 'mousemove',onMouseMove);
     return{cleanup(){gameArea.removeEventListener('mousemove',onMouseMove);}};
   }
 });
@@ -5695,7 +5894,7 @@ MINIGAMES.push({
           wireEl.setAttribute('stroke-dasharray','1000');
           wireEl.setAttribute('stroke-dashoffset','1000');
           wireEl.style.transition='stroke-dashoffset 0.2s';
-          setTimeout(()=>wireEl.setAttribute('stroke-dashoffset','0'),20);
+          later(()=>wireEl.setAttribute('stroke-dashoffset','0'),20);
           endMiniGame(true);
         } else {
           bombEl.textContent='💥';
@@ -5711,6 +5910,7 @@ MINIGAMES.push({
 // ── 38. GYROSCOPE ─────────────────────────────────────────
 MINIGAMES.push({
   instruction: 'STABILISE !',
+  touch: 'dpad', touchTip: 'Garde la balle au centre avec les flèches',
   color: '#00f5d4',
   duration: 5,
   init() {
@@ -5772,15 +5972,15 @@ MINIGAMES.push({
     function onMouseMove(e){
       if(done||!state.active) return;
       const rect=gameArea.getBoundingClientRect();
-      const mx=e.clientX-rect.left-W/2, my=e.clientY-rect.top-GAME_H/2;
+      const mx=(e.clientX - rect.left) / stageScale-W/2, my=(e.clientY - rect.top) / stageScale-GAME_H/2;
       vx-=mx*0.3; vy-=my*0.3;
     }
-    gameArea.addEventListener('mousemove',onMouseMove);
+    on(gameArea, 'mousemove',onMouseMove);
 
     let lastTs,raf;
     function loop(ts){
       if(!state.active||done) return;
-      const dt=lastTs?(ts-lastTs)/1000:0.016; lastTs=ts;
+      const dt=frameDt(ts, lastTs); lastTs=ts;
 
       const spd=120;
       if(keys['ArrowLeft']||keys['KeyA'])  vx-=spd*dt;
@@ -5790,7 +5990,7 @@ MINIGAMES.push({
 
       perturb(dt);
       dx+=vx*dt; dy+=vy*dt;
-      vx*=0.92; vy*=0.92;
+      const damp=Math.pow(0.92,dt*60); vx*=damp; vy*=damp;
 
       const dist=Math.hypot(dx,dy);
       if(dist>RADIUS){dx=dx/dist*RADIUS;dy=dy/dist*RADIUS;vx=0;vy=0;}
@@ -5868,7 +6068,7 @@ MINIGAMES.push({
 
       uiLayer.appendChild(el);
 
-      const timeout = setTimeout(() => {
+      const timeout = later(() => {
         if (el.parentNode) { el.remove(); spawnFlash(); }
       }, Math.max(400, 800/state.speed));
 
@@ -5877,7 +6077,7 @@ MINIGAMES.push({
         clearTimeout(timeout);
         el.style.transform = 'scale(2)'; el.style.opacity = '0';
         el.style.transition = 'all 0.15s';
-        setTimeout(() => el.remove(), 150);
+        later(() => el.remove(), 150);
         current++;
         hint.textContent = `${current}/${flashes}`;
         if (current >= flashes) { done = true; endMiniGame(true); }
@@ -5954,9 +6154,11 @@ MINIGAMES.push({
 
     const getPointFromEvent = e => {
       const rect = svg.getBoundingClientRect();
-      const mx = e.clientX - rect.left;
-      const my = e.clientY - rect.top;
-      return points.find(p => Math.hypot(p.x - mx, p.y - my) <= 22);
+      const mx = (e.clientX - rect.left) / stageScale;
+      const my = (e.clientY - rect.top) / stageScale;
+      const d = p => Math.hypot(p.x - mx, p.y - my);
+      const nearest = points.reduce((a, b) => d(a) <= d(b) ? a : b);
+      return d(nearest) <= (touchMode ? 44 : 22) ? nearest : undefined;
     };
 
     svg.addEventListener('mousedown', e => {
@@ -5974,8 +6176,8 @@ MINIGAMES.push({
     svg.addEventListener('mousemove', e => {
       if (!dragging) return;
       const rect = svg.getBoundingClientRect();
-      tempLine.setAttribute('x2', e.clientX - rect.left);
-      tempLine.setAttribute('y2', e.clientY - rect.top);
+      tempLine.setAttribute('x2', (e.clientX - rect.left) / stageScale);
+      tempLine.setAttribute('y2', (e.clientY - rect.top) / stageScale);
     });
 
     svg.addEventListener('mouseup', e => {
@@ -6077,6 +6279,7 @@ const GAP = 20;
 // ── MG_E. SNAKE MICRO ─────────────────────────────────────
 MINIGAMES.push({
   instruction: 'MANGE LES POMMES !',
+  touch: 'dpad', swipe: true, touchTip: 'Flèches ou balayage',
   color: '#33dd66',
   duration: 8,
   init() {
@@ -6218,9 +6421,9 @@ MINIGAMES.push({
     }
 
     render();
-    interval = setInterval(step, moveInterval);
+    interval = every(step, moveInterval);
 
-    document.addEventListener('keydown', function kd(e) {
+    on(document, 'keydown', function kd(e) {
       const map={
         ArrowUp:{x:0,y:-1}, ArrowDown:{x:0,y:1},
         ArrowLeft:{x:-1,y:0}, ArrowRight:{x:1,y:0},
@@ -6240,6 +6443,7 @@ MINIGAMES.push({
 // ── MG_G. DESSIN MIROIR ───────────────────────────────────
 MINIGAMES.push({
   instruction: 'COMPLÈTE LE MIROIR !',
+  touchTip: 'Dessine le miroir côté droit, puis valide',
   color: '#00f5d4',
   duration: 12,
   init() {
@@ -6340,33 +6544,11 @@ MINIGAMES.push({
 
     // ── Dessin libre sur le canvas ─────────────────────────
     let isDrawing = false;
-    let drawnPoints = []; // tous les points tracés par le joueur
-
-    // Afficher le guide fantôme miroir (très discret)
-    function drawGhost() {
-      ctx.clearRect(LINE, 0, W - LINE, GAME_H);
-      // On ne dessine PAS le guide fantôme pour garder le challenge
-    }
+    let strokes = []; // tous les traits du joueur (un tableau de points par trait)
 
     function getPos(e) {
       const rect = canvas.getBoundingClientRect();
-      return { x: e.clientX - rect.left, y: e.clientY - rect.top };
-    }
-
-    // Dessiner la forme de référence dans le canvas aussi (côté gauche fixe)
-    function drawReference() {
-      ctx.clearRect(0, 0, W, GAME_H);
-      // Retracer tous les traits du joueur
-      if (drawnPoints.length > 1) {
-        ctx.beginPath();
-        ctx.moveTo(drawnPoints[0].x, drawnPoints[0].y);
-        drawnPoints.forEach(p => ctx.lineTo(p.x, p.y));
-        ctx.strokeStyle = '#ff6b35';
-        ctx.lineWidth   = 4;
-        ctx.lineCap     = 'round';
-        ctx.lineJoin    = 'round';
-        ctx.stroke();
-      }
+      return { x: (e.clientX - rect.left) / stageScale, y: (e.clientY - rect.top) / stageScale };
     }
 
     canvas.addEventListener('mousedown', e => {
@@ -6374,7 +6556,7 @@ MINIGAMES.push({
       const pos = getPos(e);
       if (pos.x < LINE) return; // bloquer côté gauche
       isDrawing = true;
-      drawnPoints = [pos];
+      strokes.push([pos]);
       ctx.beginPath();
       ctx.moveTo(pos.x, pos.y);
     });
@@ -6383,7 +6565,7 @@ MINIGAMES.push({
       if (!isDrawing || done) return;
       const pos = getPos(e);
       if (pos.x < LINE) return;
-      drawnPoints.push(pos);
+      strokes[strokes.length - 1].push(pos);
       ctx.lineTo(pos.x, pos.y);
       ctx.strokeStyle = '#ff6b35';
       ctx.lineWidth   = 4;
@@ -6408,7 +6590,7 @@ MINIGAMES.push({
     resetBtn.textContent = '↺ Effacer';
     resetBtn.addEventListener('click', () => {
       if (done) return;
-      drawnPoints = [];
+      strokes = [];
       ctx.clearRect(LINE, 0, W - LINE, GAME_H);
     });
     uiLayer.appendChild(resetBtn);
@@ -6432,10 +6614,10 @@ MINIGAMES.push({
     // ── Validation pixel par pixel ────────────────────────
     function validate() {
       if (done) return;
-      if (drawnPoints.length < 5) {
+      if (strokes.reduce((n, s) => n + s.length, 0) < 5) {
         // Pas assez de dessin
         validateBtn.textContent = '✏️ Dessine !';
-        setTimeout(() => { validateBtn.textContent = '✅ Valider !'; }, 800);
+        later(() => { validateBtn.textContent = '✅ Valider !'; }, 800);
         return;
       }
 
@@ -6452,12 +6634,12 @@ MINIGAMES.push({
       pCtx.lineWidth   = TOLERANCE;
       pCtx.lineCap     = 'round';
       pCtx.lineJoin    = 'round';
-      if (drawnPoints.length > 1) {
+      strokes.forEach(stroke => {
         pCtx.beginPath();
-        pCtx.moveTo(drawnPoints[0].x - RIGHT_X, drawnPoints[0].y - TOP_Y);
-        drawnPoints.forEach(p => pCtx.lineTo(p.x - RIGHT_X, p.y - TOP_Y));
+        pCtx.moveTo(stroke[0].x - RIGHT_X, stroke[0].y - TOP_Y);
+        stroke.forEach(p => pCtx.lineTo(p.x - RIGHT_X, p.y - TOP_Y));
         pCtx.stroke();
-      }
+      });
 
       // Canvas attendu (miroir de la forme, côté droit normalisé)
       const expectedCanvas = document.createElement('canvas');
@@ -6513,12 +6695,12 @@ MINIGAMES.push({
       });
       svg.appendChild(revealPath);
 
-      setTimeout(() => endMiniGame(score >= THRESHOLD), 400);
+      later(() => endMiniGame(score >= THRESHOLD), 400);
     }
 
     validateBtn.addEventListener('click', validate);
-    document.addEventListener('keydown', function kd(e) {
-      if (e.code === 'Space') { validate(); document.removeEventListener('keydown', kd); }
+    on(document, 'keydown', function kd(e) {
+      if (e.code === 'Space' && !e.repeat) validate();
     });
 
     // ── carre_cyan.png comme décorations sur les points miroir ──
@@ -6688,7 +6870,7 @@ MINIGAMES.push({
           el.style.transform = 'scale(1.5)';
           el.style.opacity = '0';
           el.style.pointerEvents = 'none';
-          setTimeout(() => el.remove(), 200);
+          later(() => el.remove(), 200);
 
           // Valider le dot
           seqDots[currentIdx].style.opacity = '0.2';
@@ -6717,7 +6899,7 @@ MINIGAMES.push({
           bulletImg.style.filter = 'brightness(0.3) saturate(0)';
           el.style.transition = 'transform 0.15s';
           el.style.transform = 'scale(0.8)';
-          setTimeout(() => {
+          later(() => {
             el.style.transform = '';
             bulletImg.style.filter = `drop-shadow(0 0 10px ${color.hex}88)`;
           }, 200);
@@ -6749,6 +6931,7 @@ MINIGAMES.push({
 // ── MG_I. RÉFLEXE GAUCHE/DROITE ───────────────────────────
 MINIGAMES.push({
   instruction: 'BONNE DIRECTION !',
+  touch: 'dpad', swipe: true, touchTip: 'Flèches ou balayage',
   color: '#a259ff',
   duration: 4,
   init() {
@@ -6812,17 +6995,20 @@ MINIGAMES.push({
     showNext();
 
     function onKey(e) {
-      if (done || !state.active || !currentDir) return;
+      // Touche maintenue ou flèche précédente encore affichée : on ignore
+      if (done || !state.active || !currentDir || e.repeat) return;
       const allCodes = dirs.flatMap(d => d.code);
       if (!allCodes.includes(e.code)) return;
 
-      const isCorrect = currentDir.code.includes(e.code);
+      const answered = currentDir;
+      const isCorrect = answered.code.includes(e.code);
+      currentDir = null;
 
       arrowImg.style.filter = isCorrect
         ? 'drop-shadow(0 0 16px rgba(0,245,212,1)) brightness(1.4)'
         : 'drop-shadow(0 0 16px rgba(255,60,172,1)) brightness(0.4)';
 
-      setTimeout(() => {
+      later(() => {
         if (!isCorrect) { done = true; endMiniGame(false); return; }
         current++;
         scoreEl.textContent = `${current}/${rounds}`;
@@ -6830,9 +7016,9 @@ MINIGAMES.push({
 
         arrowWrap.style.transition = 'opacity 0.1s, transform 0.1s';
         arrowWrap.style.opacity = '0';
-        arrowWrap.style.transform = `rotate(${currentDir.rotation}deg) scale(1.3)`;
+        arrowWrap.style.transform = `rotate(${answered.rotation}deg) scale(1.3)`;
 
-        setTimeout(() => {
+        later(() => {
           arrowWrap.style.transition = 'none';
           arrowWrap.style.transform = `rotate(0deg) scale(0.6)`;
           arrowWrap.style.opacity = '0';
@@ -6844,7 +7030,7 @@ MINIGAMES.push({
       }, 100);
     }
 
-    document.addEventListener('keydown', onKey);
+    on(document, 'keydown', onKey);
     return { cleanup() { document.removeEventListener('keydown', onKey); } };
   }
 });
@@ -6857,6 +7043,7 @@ MINIGAMES.push({
   init() {
     let done = false;
     let health = 100;
+    let pressed = false;
     const damagePerClick = Math.max(8, 20 / state.speed);
     const regenRate = 12 * state.speed;
 
@@ -6894,15 +7081,16 @@ MINIGAMES.push({
     blob.addEventListener('click', () => {
       if (done || !state.active) return;
       health = Math.max(0, health - damagePerClick);
-      blob.style.transform = 'translate(-50%,-50%) scale(0.92)';
-      setTimeout(() => blob.style.transform = 'translate(-50%,-50%) scale(1)', 60);
+      pressed = true;
+      blob.style.transform = 'translate(-50%,-50%) scale(0.55)';
+      later(() => { pressed = false; }, 60);
       if (health <= 0) { done = true; endMiniGame(true); }
     });
 
     let lastTs, raf;
     function loop(ts) {
       if (!state.active || done) return;
-      const dt = lastTs ? (ts - lastTs) / 1000 : 0.016; lastTs = ts;
+      const dt = frameDt(ts, lastTs); lastTs = ts;
       health = Math.min(100, health + regenRate * dt);
       const pct = health / 100;
       fill.style.width = (pct * 100) + '%';
@@ -6912,7 +7100,7 @@ MINIGAMES.push({
       pctLabel.textContent = Math.round(health) + '%';
       blobImg.style.opacity = (0.4 + pct * 0.6).toString();
       const scale = 0.6 + pct * 0.6;
-      if (!blob.style.transform.includes('0.9')) {
+      if (!pressed) {
         blob.style.transform = `translate(-50%,-50%) scale(${scale})`;
       }
       raf = requestAnimationFrame(loop);
@@ -6962,27 +7150,24 @@ MINIGAMES.push({
     hint.textContent = 'Exactement 2 fois — ni plus ni moins';
     uiLayer.appendChild(hint);
 
-    let lockout = false;
-
     target.addEventListener('click', () => {
-      if (done || lockout) return;
+      if (done || !state.active) return;
       clicks++;
       counter.textContent = `${clicks} clic${clicks > 1 ? 's' : ''}`;
       targetImg.style.transform = 'scale(0.88)';
       targetImg.style.filter = 'drop-shadow(0 0 24px rgba(255,107,53,1)) brightness(1.3)';
-      setTimeout(() => {
+      later(() => {
         targetImg.style.transform = 'scale(1)';
         targetImg.style.filter = 'drop-shadow(0 0 16px rgba(255,107,53,0.7))';
       }, 80);
 
       if (clicks === 1) {
-        setTimeout(() => {
+        later(() => {
           if (done) return;
           if (clicks === 1) { done = true; endMiniGame(false); }
         }, WINDOW_MS * 2);
       } else if (clicks === 2) {
-        lockout = true;
-        setTimeout(() => {
+        later(() => {
           if (!done) { done = true; endMiniGame(true); }
         }, WINDOW_MS);
       } else if (clicks > 2) {
@@ -7065,7 +7250,7 @@ MINIGAMES.push({
 
     function loop(ts) {
       if (!state.active || done) return;
-      const dt = lastTs ? (ts-lastTs)/1000 : 0.016; lastTs = ts;
+      const dt = frameDt(ts, lastTs); lastTs = ts;
       elapsed += dt;
 
       const bx = startX + vx*elapsed;
@@ -7092,7 +7277,7 @@ MINIGAMES.push({
       cancelAnimationFrame(raf);
 
       const rect = clickZone.getBoundingClientRect();
-      const clickX = e.clientX - rect.left;
+      const clickX = (e.clientX - rect.left) / stageScale;
       const tolerance = Math.max(30, 60/state.speed);
       const ok = Math.abs(clickX - landX) < tolerance;
 
@@ -7111,7 +7296,7 @@ MINIGAMES.push({
       });
       svg.appendChild(marker);
 
-      setTimeout(() => endMiniGame(ok), 400);
+      later(() => endMiniGame(ok), 400);
     });
 
     return { cleanup() { cancelAnimationFrame(raf); } };
@@ -7121,6 +7306,7 @@ MINIGAMES.push({
 // ── MG_M. PONG SOLO ───────────────────────────────────────
 MINIGAMES.push({
   instruction: 'NE RATE PAS !',
+  touch: 'move', touchTip: 'Glisse le doigt pour bouger la raquette',
   color: '#00f5d4',
   duration: 8,
   init() {
@@ -7163,14 +7349,14 @@ MINIGAMES.push({
 
     function onMouseMove(e){
       const rect=gameArea.getBoundingClientRect();
-      padX=Math.max(PAD_W/2,Math.min(W-PAD_W/2,e.clientX-rect.left));
+      padX=Math.max(PAD_W/2,Math.min(W-PAD_W/2,(e.clientX - rect.left) / stageScale));
     }
-    gameArea.addEventListener('mousemove',onMouseMove);
+    on(gameArea, 'mousemove',onMouseMove);
 
     let lastTs,raf;
     function loop(ts){
       if(!state.active||done) return;
-      const dt=lastTs?(ts-lastTs)/1000:0.016; lastTs=ts;
+      const dt=frameDt(ts, lastTs); lastTs=ts;
 
       if(keys['ArrowLeft']||keys['KeyA']) padX=Math.max(PAD_W/2,padX-280*dt);
       if(keys['ArrowRight']||keys['KeyD']) padX=Math.min(W-PAD_W/2,padX+280*dt);
@@ -7181,7 +7367,7 @@ MINIGAMES.push({
       if(by<BALL_R+10){
         by=BALL_R+10; vy=Math.abs(vy);
         wallEl.setAttribute('fill','rgba(0,245,212,0.8)');
-        setTimeout(()=>wallEl.setAttribute('fill','rgba(0,245,212,0.3)'),80);
+        later(()=>wallEl.setAttribute('fill','rgba(0,245,212,0.3)'),80);
       }
 
       const padY=GAME_H-50;
@@ -7209,6 +7395,7 @@ MINIGAMES.push({
 // ── MG_O. SAUTE PAR-DESSUS ────────────────────────────────
 MINIGAMES.push({
   instruction: 'SAUTE !',
+  touch: 'space', touchTip: 'Touche l\'écran pour sauter',
   color: '#33dd66',
   duration: 6,
   init() {
@@ -7255,19 +7442,19 @@ MINIGAMES.push({
       vy2 = jumpPower; grounded = false;
     }
 
-    gameArea.addEventListener('click', jump);
-    document.addEventListener('keydown', function kd(e) {
+    on(gameArea, 'click', jump);
+    on(document, 'keydown', function kd(e) {
       if (e.code === 'Space') jump();
     });
 
-    setTimeout(() => {
+    later(() => {
       if (!done && state.active) { done=true; endMiniGame(true); }
     }, 5500/state.speed);
 
     let lastTs, raf;
     function loop(ts) {
       if (!state.active || done) return;
-      const dt = lastTs?(ts-lastTs)/1000:0.016; lastTs=ts;
+      const dt = frameDt(ts, lastTs); lastTs=ts;
 
       vy2 += gravity * dt;
       py  += vy2 * dt;
@@ -7456,11 +7643,12 @@ uiLayer.appendChild(wordLabel);
 // Faire tourner un objet jusqu'au bon angle
 MINIGAMES.push({
   instruction: 'TOURNE À LA BONNE POSITION !',
+  touchTip: 'Touche la clé pour tourner de 45°, puis OK',
   color: '#ff6b35',
   duration: 5,
   init() {
     let done=false;
-    const target=Math.floor(Math.random()*8)*45; // 0,45,90,...,315
+    const target=(1+Math.floor(Math.random()*7))*45; // 45,90,...,315 (0 = déjà résolu)
     let current=0;
     const tolerance=20;
 
@@ -7537,7 +7725,7 @@ MINIGAMES.push({
     validateBtn.textContent='✅ OK !';
     uiLayer.appendChild(validateBtn);
     validateBtn.addEventListener('click',validate);
-    document.addEventListener('keydown',function kd(e){if(e.code==='Space'){validate();document.removeEventListener('keydown',kd);}});
+    on(document, 'keydown',function kd(e){if(e.code==='Space'){validate();document.removeEventListener('keydown',kd);}});
 
     return{cleanup(){}};
   }
@@ -7546,6 +7734,7 @@ MINIGAMES.push({
 // ── MG_T. ANTI-GRAVITÉ ────────────────────────────────────
 MINIGAMES.push({
   instruction: 'PASSE PAR LES PORTES !',
+  touch: 'hold', touchTip: 'Maintiens pour propulser la fusée',
   color: '#a259ff',
   duration: 10,
   init() {
@@ -7593,15 +7782,16 @@ MINIGAMES.push({
     function thrust(){ if(!done&&state.active) rvy=THRUST; }
     const thrustArea=makeDiv('',{position:'absolute',inset:'0',cursor:'pointer',pointerEvents:'all'});
     gameArea.appendChild(thrustArea);
-    thrustArea.addEventListener('mousedown', thrust);
-    thrustArea.addEventListener('touchstart', thrust);
+    let holding=false;
+    thrustArea.addEventListener('mousedown', ()=>{ holding=true; thrust(); });
+    on(document, 'mouseup', ()=>{ holding=false; });
 
     let lastTs, raf;
     function loop(ts){
       if(!state.active||done) return;
-      const dt=lastTs?(ts-lastTs)/1000:0.016; lastTs=ts;
+      const dt=frameDt(ts, lastTs); lastTs=ts;
 
-      if(keys['Space']||keys['ArrowUp']||keys['KeyW']) rvy=THRUST;
+      if(holding||keys['Space']||keys['ArrowUp']||keys['KeyW']) rvy=THRUST;
       rvy+=GRAVITY*dt;
       ry+=rvy*dt;
 
@@ -7704,6 +7894,7 @@ MINIGAMES.push({
 // Attirer/repousser des billes vers une zone cible avec le curseur
 MINIGAMES.push({
   instruction: 'GUIDE LES BILLES !',
+  touch: 'move', touchTip: 'Glisse le doigt pour bouger l\'aimant',
   color: '#ff3cac',
   get duration() { return Math.max(6, 8 * state.speed); },
   init() {
@@ -7766,14 +7957,14 @@ MINIGAMES.push({
 
     function onMouseMove(e){
       const rect=gameArea.getBoundingClientRect();
-      mx=e.clientX-rect.left; my=e.clientY-rect.top;
+      mx=(e.clientX - rect.left) / stageScale; my=(e.clientY - rect.top) / stageScale;
     }
-    gameArea.addEventListener('mousemove',onMouseMove);
+    on(gameArea, 'mousemove',onMouseMove);
 
     let inGoalCount=0,lastTs,raf;
     function loop(ts){
       if(!state.active||done) return;
-      const dt=lastTs?(ts-lastTs)/1000:0.016; lastTs=ts;
+      const dt=frameDt(ts, lastTs); lastTs=ts;
 
       // Déplacer le curseur aimant
       cursorEl.setAttribute('x', mx - 22);
@@ -7802,7 +7993,7 @@ MINIGAMES.push({
           const dist=Math.max(1,Math.hypot(dx,dy));
           const force=Math.min(20000,600000/(dist*dist));
           b.vx+=dx/dist*force*dt; b.vy+=dy/dist*force*dt;
-          b.vx*=0.94; b.vy*=0.94;
+          const damp=Math.pow(0.94,dt*60); b.vx*=damp; b.vy*=damp;
           b.x+=b.vx*dt; b.y+=b.vy*dt;
           b.x=Math.max(12,Math.min(W-12,b.x));
           b.y=Math.max(12,Math.min(GAME_H-12,b.y));
@@ -7961,8 +8152,8 @@ MINIGAMES.push({
         e.preventDefault();
         dragged = tile;
         const rect = uiLayer.getBoundingClientRect();
-        dragOffX = e.clientX - rect.left - parseInt(tile.style.left);
-        dragOffY = e.clientY - rect.top  - parseInt(tile.style.top);
+        dragOffX = (e.clientX - rect.left) / stageScale - parseInt(tile.style.left);
+        dragOffY = (e.clientY - rect.top) / stageScale  - parseInt(tile.style.top);
         tile.style.transition = 'none';
         tile.style.zIndex = '100';
         tile.style.transform = 'scale(1.1)';
@@ -7973,8 +8164,8 @@ MINIGAMES.push({
     function onMouseMove(e) {
       if (!dragged || done) return;
       const rect = uiLayer.getBoundingClientRect();
-      dragged.style.left = px(e.clientX - rect.left - dragOffX);
-      dragged.style.top  = px(e.clientY - rect.top  - dragOffY);
+      dragged.style.left = px((e.clientX - rect.left) / stageScale - dragOffX);
+      dragged.style.top  = px((e.clientY - rect.top) / stageScale  - dragOffY);
     }
 
     function onMouseUp(e) {
@@ -7984,8 +8175,8 @@ MINIGAMES.push({
       dragged.style.boxShadow = '0 4px 12px rgba(0,0,0,0.3)';
 
       const rect = uiLayer.getBoundingClientRect();
-      const cx = e.clientX - rect.left;
-      const cy = e.clientY - rect.top;
+      const cx = (e.clientX - rect.left) / stageScale;
+      const cy = (e.clientY - rect.top) / stageScale;
 
       let closestSlot = -1, closestDist = Infinity;
       for (let i = 0; i < 4; i++) {
@@ -8004,7 +8195,7 @@ MINIGAMES.push({
 
         dragged.style.background    = 'rgba(0,245,212,0.25)';
         targetTile.style.background = 'rgba(0,245,212,0.25)';
-        setTimeout(() => {
+        later(() => {
           if (dragged)     dragged.style.background    = 'rgba(0,245,212,0.08)';
           targetTile.style.background = 'rgba(0,245,212,0.08)';
         }, 200);
@@ -8016,8 +8207,8 @@ MINIGAMES.push({
       if (isSolved()) { done = true; endMiniGame(true); }
     }
 
-    document.addEventListener('mousemove', onMouseMove);
-    document.addEventListener('mouseup',   onMouseUp);
+    on(document, 'mousemove', onMouseMove);
+    on(document, 'mouseup',   onMouseUp);
 
     const hint = makeDiv('', {
       position: 'absolute', bottom: '16px', left: '50%', transform: 'translateX(-50%)',
@@ -8036,6 +8227,7 @@ MINIGAMES.push({
 // ── MG_X. SURVIE MAXIMUM ──────────────────────────────────
 MINIGAMES.push({
   instruction: 'SURVIE !',
+  touch: 'move', touchTip: 'Glisse le doigt pour esquiver',
   color: '#ff3cac',
   duration: 10,
   init() {
@@ -8092,15 +8284,15 @@ MINIGAMES.push({
 
     function onMouseMove(e){
       const rect=gameArea.getBoundingClientRect();
-      mx=e.clientX-rect.left; my=e.clientY-rect.top;
+      mx=(e.clientX - rect.left) / stageScale; my=(e.clientY - rect.top) / stageScale;
     }
-    gameArea.addEventListener('mousemove',onMouseMove);
-setTimeout(()=>{if(!done&&state.active){done=true;endMiniGame(true);}}, 9000/state.speed);
+    on(gameArea, 'mousemove',onMouseMove);
+later(()=>{if(!done&&state.active){done=true;endMiniGame(true);}}, 9000/state.speed);
 
     let lastTs,raf;
     function loop(ts){
       if(!state.active||done) return;
-      const dt=lastTs?(ts-lastTs)/1000:0.016; lastTs=ts;
+      const dt=frameDt(ts, lastTs); lastTs=ts;
 
       const spd=200;
       if(keys['ArrowLeft']||keys['KeyA'])  mx=Math.max(PLAYER_W/2,mx-spd*dt);
@@ -8115,7 +8307,7 @@ setTimeout(()=>{if(!done&&state.active){done=true;endMiniGame(true);}}, 9000/sta
       enemies.forEach(e=>{
         const dx=mx-e.x, dy=my-e.y, dist=Math.max(1,Math.hypot(dx,dy));
         e.vx+=dx/dist*e.speed*dt; e.vy+=dy/dist*e.speed*dt;
-        e.vx*=0.95; e.vy*=0.95;
+        const damp=Math.pow(0.95,dt*60); e.vx*=damp; e.vy*=damp;
         e.x+=e.vx*dt; e.y+=e.vy*dt;
         e.x=Math.max(e.r,Math.min(W-e.r,e.x));
         e.y=Math.max(e.r,Math.min(GAME_H-e.r,e.y));
@@ -8155,8 +8347,8 @@ MINIGAMES.push({
       const n=Math.floor(Math.random()*50)+1;
       numbers.push(n);
       numberEl.textContent=n;
-      numberEl.style.transform='scale(1.3)';
-      setTimeout(()=>numberEl.style.transform='scale(1)',100);
+      numberEl.style.transform='translate(-50%,-50%) scale(1.3)';
+      later(()=>numberEl.style.transform='translate(-50%,-50%)',100);
     }
 
     const numberEl=makeDiv('',{
@@ -8218,6 +8410,7 @@ MINIGAMES.push({
 // ── MG_Z. SAUT EN LONGUEUR ────────────────────────────────
 MINIGAMES.push({
   instruction: 'SAUTE SUR LE BATEAU !',
+  touch: 'hold', touchTip: 'Maintiens pour charger, relâche pour sauter',
   color: '#33dd66',
   duration: 6,
   init() {
@@ -8287,20 +8480,21 @@ MINIGAMES.push({
     const clickArea=makeDiv('',{position:'absolute',inset:'0',cursor:'pointer',pointerEvents:'all'});
     gameArea.appendChild(clickArea);
     clickArea.addEventListener('mousedown',startCharge);
-    clickArea.addEventListener('mouseup',release);
+    on(document, 'mouseup', release); // même si on relâche hors de la zone
     const kd=(e)=>{if(e.code==='Space'){e.preventDefault();startCharge();}};
     const ku=(e)=>{if(e.code==='Space')release();};
-    document.addEventListener('keydown',kd); document.addEventListener('keyup',ku);
+    on(document, 'keydown',kd); on(document, 'keyup',ku);
 
     function animateJump(){
-      let t=0;
+      let t=0, lastJumpTs;
       const duration=0.8;
       const startX = 50 - pSize/2;
       const startY = floorY - pSize;
       const totalJumpX = jumpDist * W;
 
-      function jumpLoop(){
-        t += 0.016;
+      function jumpLoop(ts){
+        if(!state.active) return;
+        t += frameDt(ts, lastJumpTs); lastJumpTs = ts;
         const progress = Math.min(1, t/duration);
         const curX = startX + totalJumpX * progress;
         const arcH = Math.sin(progress * Math.PI) * 100;
@@ -8326,7 +8520,7 @@ MINIGAMES.push({
             playerEl.style.opacity = '0';
           }
 
-          setTimeout(() => { done=true; endMiniGame(ok); }, 500);
+          later(() => { done=true; endMiniGame(ok); }, 500);
         }
       }
       requestAnimationFrame(jumpLoop);
@@ -8336,7 +8530,7 @@ MINIGAMES.push({
     let lastTs, raf;
     function loop(ts){
       if(!state.active || done || released) return;
-      const dt = lastTs ? (ts-lastTs)/1000 : 0.016; lastTs=ts;
+      const dt = frameDt(ts, lastTs); lastTs=ts;
       if(charging) power = Math.min(1, power + dt * 0.8);
       barFill.style.width = (power*100)+'%';
       barFill.style.background = power > targetMax ? '#ff3cac' : '#33dd66';
@@ -8387,8 +8581,8 @@ MINIGAMES.push({
       // On crée le conteneur du voleur
       thief=makeDiv('',{
         position:'absolute',
-        width:'50px', height:'50px',
-        left:px(x-25),top:px(y-25),
+        width:'75px', height:'75px', // = taille visible du voleur
+        left:px(x-37),top:px(y-37),
         cursor:'pointer',pointerEvents:'all',
         transition:'opacity 0.15s',
         animation:'thiefWobble 0.4s ease-in-out infinite alternate'
@@ -8397,7 +8591,7 @@ MINIGAMES.push({
       // On crée et on ajoute l'image du voleur
       const img = document.createElement('img');
       img.src = 'img/voleur.png';
-      img.style.cssText = 'width:150%;height:150%;display:block;pointer-events:none;image-rendering:pixelated;';
+      img.style.cssText = 'width:100%;height:100%;display:block;pointer-events:none;image-rendering:pixelated;';
       thief.appendChild(img);
       
       uiLayer.appendChild(thief);
@@ -8407,19 +8601,19 @@ MINIGAMES.push({
       style2.textContent=`@keyframes thiefWobble{from{transform:rotate(-8deg)}to{transform:rotate(8deg)}}`;
       if(!document.getElementById('thiefStyle')) document.head.appendChild(style2);
 
-      const disappear=setTimeout(()=>{
-        if(thief&&thief.parentNode){thief.style.opacity='0';setTimeout(()=>thief&&thief.remove(),150);}
-        if(!done&&state.active) setTimeout(spawnThief,Math.random()*400+200);
+      const disappear=later(()=>{
+        if(thief&&thief.parentNode){thief.style.opacity='0';later(()=>thief&&thief.remove(),150);}
+        if(!done&&state.active) later(spawnThief,Math.random()*400+200);
       },Math.max(400,900/state.speed));
 
       thief.addEventListener('click',()=>{
         if(done||!state.active) return;
         clearTimeout(disappear);
         thief.style.transform='scale(1.5)';thief.style.opacity='0';
-        setTimeout(()=>thief&&thief.remove(),200);
+        later(()=>thief&&thief.remove(),200);
         caught++;scoreEl.textContent=`${caught}/${needed}`;
         if(caught>=needed){done=true;endMiniGame(true);return;}
-        setTimeout(spawnThief,200);
+        later(spawnThief,200);
       });
     }
 
@@ -8447,7 +8641,8 @@ MINIGAMES.push({
     let b; do{b=Math.floor(Math.random()*animals.length);}while(b===a);
 
     const speedA=30+Math.random()*120;
-    const speedB=30+Math.random()*120;
+    let speedB; // écart minimum, sinon impossible à départager
+    do{speedB=30+Math.random()*120;}while(Math.abs(speedA-speedB)<30);
     const faster=speedA>speedB?'A':'B';
     let xA=50,xB=50,yA=GAME_H/3,yB=2*GAME_H/3;
 
@@ -8482,7 +8677,7 @@ MINIGAMES.push({
     let lastTs,raf;
     function loop(ts){
       if(!state.active||done) return;
-      const dt=lastTs?(ts-lastTs)/1000:0.016; lastTs=ts;
+      const dt=frameDt(ts, lastTs); lastTs=ts;
       xA+=speedA*dt; xB+=speedB*dt;
       xA=xA%(W+64); xB=xB%(W+64);
       elA.style.left=px(xA); elB.style.left=px(xB);
@@ -8555,7 +8750,7 @@ MINIGAMES.push({
             clickedStart++;
 
             el.style.transform = 'scale(1.3)';
-            setTimeout(() => {
+            later(() => {
               if (el.parentNode) el.style.transform = 'scale(1)';
             }, 120);
 
@@ -8574,7 +8769,7 @@ MINIGAMES.push({
         // PHASE DE JEU
         ball.vy = -(200 + Math.random() * 80);
         el.style.transform = 'scale(1.25)';
-        setTimeout(() => {
+        later(() => {
           if (el.parentNode) el.style.transform = 'scale(1)';
         }, 80);
       });
@@ -8589,7 +8784,7 @@ MINIGAMES.push({
     function loop(ts) {
       if (!state.active || done) return;
 
-      const dt = lastTs ? (ts - lastTs) / 1000 : 0.016;
+      const dt = frameDt(ts, lastTs);
       lastTs = ts;
 
       if (started) {
@@ -8647,6 +8842,7 @@ MINIGAMES.push({
 // Taper une suite de lettres qui défilent avant expiration
 MINIGAMES.push({
   instruction: 'TAPE VITE !',
+  touch: 'keys', touchTip: 'Tape les lettres dans l\'ordre',
   color: '#a259ff',
   duration: 5,
   init() {
@@ -8692,7 +8888,7 @@ MINIGAMES.push({
       } else {
         seqEl.style.animation = 'shake 0.2s';
         done = true;
-        setTimeout(() => endMiniGame(false), 200);
+        later(() => endMiniGame(false), 200);
       }
     }
 
@@ -8700,7 +8896,7 @@ MINIGAMES.push({
     style.textContent = '@keyframes shake{0%,100%{transform:translate(-50%,-50%)}25%{transform:translate(-53%,-50%)}75%{transform:translate(-47%,-50%)}}';
     document.head.appendChild(style);
 
-    document.addEventListener('keydown', onKey);
+    on(document, 'keydown', onKey);
     return { cleanup() { document.removeEventListener('keydown', onKey); if(style.parentNode) style.remove(); } };
   }
 });
@@ -8803,6 +8999,7 @@ const BLUR_END = 18;
 // Les flèches directionnelles sont inversées, atteindre la cible
 MINIGAMES.push({
   instruction: 'CONTRÔLES INVERSÉS !',
+  touch: 'dpad', touchTip: 'Attention : les flèches sont inversées',
   color: '#a259ff',
   duration: 5,
   init() {
@@ -8855,7 +9052,7 @@ MINIGAMES.push({
     let lastTs, raf;
     function loop(ts) {
       if (!state.active || done) return;
-      const dt = lastTs ? (ts - lastTs) / 1000 : 0.016; lastTs = ts;
+      const dt = frameDt(ts, lastTs); lastTs = ts;
       const spd = 180;
       // Inversé !
       if (keys['ArrowLeft']  || keys['KeyA']) px2 = Math.min(W - 20, px2 + spd * dt);
@@ -8941,10 +9138,10 @@ MINIGAMES.push({
       for (let i = 0; i < spell.length; i++) {
         if (!state.active) return;
         renderSpell(i);
-        await sleep(Math.max(400, 700 / state.speed));
+        await pause(Math.max(400, 700 / state.speed));
       }
       renderSpell(-1);
-      await sleep(300);
+      await pause(300);
       phase = 'cast';
       statusEl.textContent = '🧙 Reproduis le sort !';
       renderSpell(-1);
@@ -8970,7 +9167,7 @@ MINIGAMES.push({
         btn.addEventListener('click', () => {
           if (done || !state.active || phase !== 'cast') return;
           btn.style.transform = 'translateY(-50%) scale(1.2)';
-          setTimeout(() => btn.style.transform = 'translateY(-50%) scale(1)', 80);
+          later(() => btn.style.transform = 'translateY(-50%) scale(1)', 80);
           if (s === spell[idx2]) {
             idx2++;
             renderSpell(-1);
@@ -8989,6 +9186,7 @@ MINIGAMES.push({
 // ── MG_104. MARÉE HAUTE ──────────────────────────────────
 MINIGAMES.push({
   instruction: 'GRIMPE !',
+  touch: 'jump', touchTip: 'Flèches pour bouger, bouton pour sauter',
   color: '#3388ff',
   duration: 999,
   init() {
@@ -9114,7 +9312,7 @@ MINIGAMES.push({
       waterStarted = true;
       waterLabel.textContent = '🌊 Vite !';
       waterLabel.style.color = '#ff6b35';
-      setTimeout(() => { if(waterLabel.parentNode) waterLabel.style.opacity = '0'; }, 1500);
+      later(() => { if(waterLabel.parentNode) waterLabel.style.opacity = '0'; }, 1500);
       stopTimer();
       startTimer(8 / state.speed, () => {
         if (!done && state.active) { done = true; endMiniGame(true); }
@@ -9127,14 +9325,14 @@ MINIGAMES.push({
         grounded = false;
       }
     }
-    gameArea.addEventListener('click', jump);
+    on(gameArea, 'click', jump);
 
     let lastTs, raf;
     let firstPlatformReached = false;
 
     function loop(ts) {
       if (!state.active || done) return;
-      const dt = Math.min(lastTs ? (ts - lastTs) / 1000 : 0.016, 0.05);
+      const dt = Math.min(frameDt(ts, lastTs), 0.05);
       lastTs = ts;
 
       if (keys['ArrowLeft']  || keys['KeyA']) px = Math.max(14, px - 220 * dt);
@@ -9210,9 +9408,11 @@ MINIGAMES.push({
 // Des ingrédients tombent, attraper seulement les bons
 MINIGAMES.push({
   instruction: 'ATTRAPE LES INGRÉDIENTS !',
+  touch: 'move', touchTip: 'Glisse le doigt pour bouger le panier',
   color: '#ff6b35',
   // MODIFICATION 1 : Donne du temps supplémentaire si la vitesse dépasse x1.5
-  duration: state.speed > 1.5 ? Math.round(7 * (state.speed * 0.7)) : 7,
+  // (get : recalculé à chaque partie, sinon la vitesse vaut toujours 1 ici)
+  get duration() { return state.speed > 1.5 ? Math.round(7 * (state.speed * 0.7)) : 7; },
   init() {
     let done = false;
     const recipe = ['img/carotte.png', 'img/oignon.png', 'img/pomme.png'];
@@ -9269,14 +9469,14 @@ MINIGAMES.push({
 
     function onMouseMove(e) {
       const rect = gameArea.getBoundingClientRect();
-      basketX = Math.max(BASKET_W / 2, Math.min(W - BASKET_W / 2, e.clientX - rect.left));
+      basketX = Math.max(BASKET_W / 2, Math.min(W - BASKET_W / 2, (e.clientX - rect.left) / stageScale));
     }
-    gameArea.addEventListener('mousemove', onMouseMove);
+    on(gameArea, 'mousemove', onMouseMove);
 
     let lastTs, raf;
     function loop(ts) {
       if (!state.active || done) return;
-      const dt = lastTs ? (ts - lastTs) / 1000 : 0.016; lastTs = ts;
+      const dt = frameDt(ts, lastTs); lastTs = ts;
 
       if (keys['ArrowLeft']  || keys['KeyA']) basketX = Math.max(BASKET_W / 2, basketX - 300 * dt);
       if (keys['ArrowRight'] || keys['KeyD']) basketX = Math.min(W - BASKET_W / 2, basketX + 300 * dt);
@@ -9396,7 +9596,7 @@ MINIGAMES.push({
       }
 
       el.addEventListener('click', () => {
-        if (done || !ghost.alive) return;
+        if (done || !state.active || !ghost.alive) return;
         ghost.alive = false;
         
         // On stoppe l'animation de flottement pour jouer l'effet de disparition proprement
@@ -9404,27 +9604,27 @@ MINIGAMES.push({
         el.style.transform = 'scale(1.3)'; 
         el.style.opacity = '0';
         
-        setTimeout(() => el.remove(), 150);
+        later(() => el.remove(), 150);
         active = active.filter(g => g !== ghost);
         score++;
         scoreEl.textContent = `${score}/${needed}`;
         if (score >= needed) { done = true; endMiniGame(true); return; }
-        setTimeout(spawnGhost, 200 + Math.random() * 300);
+        later(spawnGhost, 200 + Math.random() * 300);
       });
 
       const lifespan = Math.max(600, 1400 / state.speed);
-      setTimeout(() => {
+      later(() => {
         if (!ghost.alive) return;
         ghost.alive = false;
         el.style.opacity = '0';
-        setTimeout(() => el.remove(), 150);
+        later(() => el.remove(), 150);
         active = active.filter(g => g !== ghost);
-        if (!done) setTimeout(spawnGhost, 200);
+        if (!done) later(spawnGhost, 200);
       }, lifespan);
     }
 
     const count = Math.min(2, Math.round(state.speed));
-    for (let i = 0; i < count; i++) setTimeout(() => spawnGhost(), i * 300);
+    for (let i = 0; i < count; i++) later(() => spawnGhost(), i * 300);
 
     return {
       cleanup() {
@@ -9487,6 +9687,7 @@ MINIGAMES.push({
 // ── MG_108. RÉSONANCE ────────────────────────────────────
 MINIGAMES.push({
   instruction: 'SYNCHRONISE !',
+  touch: 'space', touchTip: 'Touche l\'écran quand les boules sont synchro',
   color: '#ff3cac',
   duration: 6,
   init() {
@@ -9508,7 +9709,7 @@ MINIGAMES.push({
     function wavePath(cy, freq, phase) {
       const pts = Array.from({ length: PTS }, (_, i) => {
         const x = (i / (PTS - 1)) * W;
-        const y = cy + AMP * Math.sin(2 * Math.PI * freq * (i / PTS) + phase);
+        const y = cy + AMP * Math.sin(2 * Math.PI * freq * (i / (PTS - 1) - 0.5) + phase); // le point central est sur la courbe
         return `${i === 0 ? 'M' : 'L'} ${x} ${y}`;
       });
       return pts.join(' ');
@@ -9561,7 +9762,7 @@ MINIGAMES.push({
     let lastTs, raf;
     function loop(ts) {
       if (!state.active || done) return;
-      const dt = lastTs ? (ts - lastTs) / 1000 : 0.016; lastTs = ts;
+      const dt = frameDt(ts, lastTs); lastTs = ts;
       t2 += dt * speedFactor;
 
       const phase1 = 2 * Math.PI * freq1 * t2;
@@ -9602,7 +9803,7 @@ MINIGAMES.push({
     }
 
     syncBtn.addEventListener('click', check);
-    document.addEventListener('keydown', function kd(e) {
+    on(document, 'keydown', function kd(e) {
       if (e.code === 'Space') { check(); document.removeEventListener('keydown', kd); }
     });
 
@@ -9681,6 +9882,7 @@ MINIGAMES.push({
 // ── MG_111. EMPILE ───────────────────────────────────────
 MINIGAMES.push({
   instruction: 'EMPILE LES BLOCS !',
+  touch: 'space', touchTip: 'Touche l\'écran pour poser le bloc',
   color: '#ffe000',
   duration: 8,
   init() {
@@ -9805,15 +10007,15 @@ MINIGAMES.push({
       moving.rect.setAttribute('x', currentX);
     }
 
-    gameArea.addEventListener('click', drop);
-    document.addEventListener('keydown', function kd(e) {
-      if (e.code === 'Space') drop();
+    on(gameArea, 'click', drop);
+    on(document, 'keydown', function kd(e) {
+      if (e.code === 'Space' && !e.repeat) drop();
     });
 
     let lastTs, raf;
     function loop(ts) {
       if (!state.active || done) return;
-      const dt = lastTs ? (ts - lastTs) / 1000 : 0.016; lastTs = ts;
+      const dt = frameDt(ts, lastTs); lastTs = ts;
       const topBlock = blocks[blocks.length - 1];
       currentX += currentDir * speed * dt;
       if (currentX + currentW > W - 20) { currentX = W - 20 - currentW; currentDir = -1; }
@@ -9901,7 +10103,7 @@ MINIGAMES.push({
     }
 
     function updateBalance() {
-      const diff = leftWeight - rightWeight;
+      const diff = rightWeight - leftWeight; // le côté le plus lourd descend
       const angle = Math.max(-25, Math.min(25, diff * 5));
       const rad = angle * Math.PI / 180;
 
@@ -9964,7 +10166,7 @@ MINIGAMES.push({
         if (isRight) rightWeight = Math.min(8, rightWeight + 1);
         else         leftWeight  = Math.min(8, leftWeight  + 1);
         addImg.style.transform = 'scale(0.88)';
-        setTimeout(() => addImg.style.transform = 'scale(1)', 80);
+        later(() => addImg.style.transform = 'scale(1)', 80);
         updateBalance();
       });
 
@@ -9973,13 +10175,13 @@ MINIGAMES.push({
         if (isRight) rightWeight = Math.max(1, rightWeight - 1);
         else         leftWeight  = Math.max(1, leftWeight  - 1);
         remImg.style.transform = 'scale(0.88)';
-        setTimeout(() => remImg.style.transform = 'scale(1)', 80);
+        later(() => remImg.style.transform = 'scale(1)', 80);
         updateBalance();
       });
     });
 
     // Labels
-    [['Gauche', 20], ['Droite', W - 170]].forEach(([txt, x]) => {
+    [['Gauche', 20], ['Droite', W - 133]].forEach(([txt, x]) => {
       const el = makeDiv('', {
         position: 'absolute', left: px(x), top: '285px', width: '120px',
         fontFamily: "'Fredoka One',cursive", fontSize: '13px',
@@ -10063,16 +10265,16 @@ MINIGAMES.push({
     uiLayer.appendChild(statusEl2);
 
     async function showMelody() {
-      await sleep(300);
+      await pause(300);
       for (let i = 0; i < melody.length; i++) {
         if (!state.active) return;
         const ni = melody[i];
         btns5[ni].querySelector('img').style.filter = `brightness(1.8) drop-shadow(0 0 12px ${colors6[ni]})`;
         btns5[ni].style.transform = 'scale(1.25)';
-        await sleep(Math.max(300, 550/state.speed));
+        await pause(Math.max(300, 550/state.speed));
         btns5[ni].querySelector('img').style.filter = 'none';
         btns5[ni].style.transform = 'scale(1)';
-        await sleep(150);
+        await pause(150);
       }
       phase2 = 'play';
       statusEl2.textContent = '🎤 À toi !';
@@ -10088,7 +10290,7 @@ MINIGAMES.push({
         if (done || !state.active || phase2 !== 'play') return;
         btn.style.transform = 'scale(1.2)';
         btn.querySelector('img').style.filter = `brightness(1.5) drop-shadow(0 0 8px ${colors6[i]})`;
-        setTimeout(() => {
+        later(() => {
           btn.style.transform = 'scale(1)';
           btn.querySelector('img').style.filter = 'none';
         }, 80);
@@ -10111,8 +10313,8 @@ MINIGAMES.push({
   duration: 10,
   init() {
     let done = false;
-    const GRID = 6, CELL2 = 62;
-    const OX3 = (W - GRID*CELL2)/2, OY3 = 30;
+    const GRID = 6, CELL2 = 50; // la grille ne passe plus sous les boutons
+    const OX3 = (W - GRID*CELL2)/2, OY3 = 34;
 
     let rx = 0, ry = Math.floor(Math.random()*(GRID));
     let gx = GRID-1, gy = Math.floor(Math.random()*(GRID));
@@ -10126,6 +10328,7 @@ MINIGAMES.push({
       { label: '↓', dx:  0, dy:  1, rot:  90 },
     ];
     let program = [];
+    let running = false;
     const MAX_CMDS = Math.min(3 + Math.round(state.speed), 6);
 
     // Dessiner grille
@@ -10173,7 +10376,7 @@ MINIGAMES.push({
     updatePos();
 
     const progDisplay = makeDiv('',{
-      position:'absolute', left:'50%', bottom:'90px', transform:'translateX(-50%)',
+      position:'absolute', left:'50%', bottom:'80px', transform:'translateX(-50%)',
       display:'flex', gap:'8px', alignItems:'center', pointerEvents:'none'
     });
     uiLayer.appendChild(progDisplay);
@@ -10222,7 +10425,7 @@ btn.appendChild(arrowImg);
       btn.addEventListener('mouseenter', () => btn.style.background = 'rgba(255,255,255,0.16)');
       btn.addEventListener('mouseleave', () => btn.style.background = 'rgba(255,255,255,0.08)');
       btn.addEventListener('click', () => {
-        if(done || !state.active || program.length >= MAX_CMDS) return;
+        if(done || !state.active || running || program.length >= MAX_CMDS) return;
         program.push(cmd.label);
         updateProgDisplay();
       });
@@ -10254,11 +10457,12 @@ btn.appendChild(arrowImg);
       display:'flex', alignItems:'center', justifyContent:'center'
     });
     resetBtn.textContent = '↺';
-    resetBtn.addEventListener('click', () => { program = []; updateProgDisplay(); });
+    resetBtn.addEventListener('click', () => { if(running) return; program = []; updateProgDisplay(); });
     uiLayer.appendChild(resetBtn);
 
     runBtn.addEventListener('click', async () => {
-      if(done || !state.active || program.length === 0) return;
+      if(done || !state.active || running || program.length === 0) return;
+      running = true;
       let simX = rx, simY = ry;
       for(const label of program){
         if(!state.active) return;
@@ -10266,8 +10470,9 @@ btn.appendChild(arrowImg);
         simX = Math.max(0, Math.min(GRID-1, simX + cmd.dx));
         simY = Math.max(0, Math.min(GRID-1, simY + cmd.dy));
         rx = simX; ry = simY; updatePos();
-        await sleep(200);
+        await pause(200);
       }
+      running = false;
       if(rx === gx && ry === gy){ done = true; endMiniGame(true); }
       else { program = []; updateProgDisplay(); }
     });
@@ -10288,6 +10493,7 @@ btn.appendChild(arrowImg);
 // ═══════════════════════════════════════════════════════════
 const BOSS_GAME = {
   instruction: '⚡ BATS LE BOSS !',
+  touch: 'fire', touchTip: 'Flèches pour bouger, maintiens TIR',
   color: '#ff3cac',
   duration: 18,
   init() {
@@ -10378,14 +10584,15 @@ const BOSS_GAME = {
       bullets.push({ el: b, x: ppx, y: ppy - pSize/2 });
     }
 
-    let raf;
+    let raf, lastTs;
     function loop(ts) {
       if (!state.active || done) return;
       bt = ts / 1000;
+      const dt = frameDt(ts, lastTs); lastTs = ts;
 
       // Déplacement joueur
-      if (keys['ArrowLeft'] || keys['KeyA'])  ppx = Math.max(pSize/2, ppx - 280 * 0.016);
-      if (keys['ArrowRight'] || keys['KeyD']) ppx = Math.min(W - pSize/2, ppx + 280 * 0.016);
+      if (keys['ArrowLeft'] || keys['KeyA'])  ppx = Math.max(pSize/2, ppx - 280 * dt);
+      if (keys['ArrowRight'] || keys['KeyD']) ppx = Math.min(W - pSize/2, ppx + 280 * dt);
       if (keys['Space']) shoot(ts);
 
       playerEl.style.left = px(ppx - pSize/2);
@@ -10403,7 +10610,7 @@ const BOSS_GAME = {
       const bulletSpeed = 400;
       for (let i = bullets.length - 1; i >= 0; i--) {
         const b = bullets[i];
-        b.y -= bulletSpeed * 0.016;
+        b.y -= bulletSpeed * dt;
         b.el.style.top = px(b.y);
 
         // Hors écran
@@ -10419,7 +10626,7 @@ const BOSS_GAME = {
           hpFill.style.width = ((HP - hits) / HP * 100) + '%';
           hpLabel.textContent = `❤️ ${HP - hits}/${HP}`;
           bossImg.style.filter = 'brightness(3) drop-shadow(0 0 16px rgba(255,60,172,0.8))';
-          setTimeout(() => { if (bossImg) bossImg.style.filter = 'drop-shadow(0 0 16px rgba(255,60,172,0.8))'; }, 100);
+          later(() => { if (bossImg) bossImg.style.filter = 'drop-shadow(0 0 16px rgba(255,60,172,0.8))'; }, 100);
           if (hits >= HP) { done = true; endMiniGame(true); return; }
           continue;
         }
@@ -10442,7 +10649,7 @@ const BOSS_GAME = {
       const projSpeed = 280 * state.speed;
       for (let i = projs.length - 1; i >= 0; i--) {
         const p = projs[i];
-        p.y += projSpeed * 0.016;
+        p.y += projSpeed * dt;
         p.el.style.top = px(p.y);
         if (p.y > GAME_H) { p.el.remove(); projs.splice(i, 1); continue; }
         if (Math.hypot(p.x - ppx, p.y - ppy) < (12 + pSize/2) * 0.85) {
@@ -10463,6 +10670,285 @@ const BOSS_GAME = {
     };
   }
 };
+
+// ═══════════════════════════════════════════════════════════
+// MOBILE : MISE À L'ÉCHELLE ET COMMANDES TACTILES
+// ═══════════════════════════════════════════════════════════
+// Les mini-jeux gardent leur code clavier/souris : on traduit les gestes en
+// évènements souris et clavier. Chaque mini-jeu choisit sa commande avec `touch` :
+//   (absent) toucher / glisser directement les éléments
+//   'space'  toucher n'importe où = ESPACE      'hold'   maintenir = ESPACE enfoncé
+//   'move'   glisser n'importe où = souris      'scroll' balayer = molette
+//   'dpad'   croix directionnelle (+ balayage si `swipe`)
+//   'jump' / 'fire'  flèches + bouton d'action  'keys'   clavier de lettres
+const wrapperEl = document.getElementById('wrapper');
+const stageEl   = document.getElementById('stage');
+const controlsEl = document.getElementById('touch-controls');
+const coarsePointer = matchMedia('(hover: none) and (pointer: coarse)');
+
+let touchMode = coarsePointer.matches;
+let touchGame = null;                     // mini-jeu en cours
+let cursor = { x: W / 2, y: GAME_H / 2 }; // souris virtuelle du mode 'move'
+
+const TOUCH_LABELS = {
+  space: 'touche l\'écran', hold: 'maintiens le doigt', move: 'glisse le doigt',
+  scroll: 'balaye vers le haut', dpad: 'flèches à l\'écran', jump: 'flèches + saut',
+  fire: 'flèches + tir', keys: 'clavier à l\'écran'
+};
+function touchLabel(game) { return TOUCH_LABELS[game.touch] || 'doigt'; }
+
+// ── Adapter l'affichage à l'écran ─────────────────────────
+function fitScreen() {
+  const root = document.documentElement;
+  const compact = touchMode || innerWidth < 620 || innerHeight < 540;
+  root.classList.toggle('touch', touchMode);
+  root.classList.toggle('compact', compact);
+  if (!compact) {
+    root.classList.remove('wide');
+    stageEl.style.transform = '';
+    stageScale = 1;
+    return;
+  }
+  const w = wrapperEl.clientWidth, h = wrapperEl.clientHeight;
+  const wide = w > h * 1.1;
+  root.classList.toggle('wide', wide);
+
+  const TOP = 52, VISIBLE_H = H - TOP; // partie de la zone de jeu sous le HUD
+  let y;
+  if (wide) {
+    stageScale = Math.min(h / VISIBLE_H, (w - 2 * Math.min(146, w * 0.22)) / W); // place pour les pouces
+    y = (h - VISIBLE_H * stageScale) / 2;
+    const side = (w - W * stageScale) / 2;
+    controlsEl.style.setProperty('--side', side + 'px');
+    controlsEl.style.setProperty('--pad', Math.min(64, (side - 20) / 3) + 'px');
+  } else {
+    const HUD = 56, free = h - HUD;
+    stageScale = Math.min(w / W, (free - 164) / VISIBLE_H);
+    const stageH = VISIBLE_H * stageScale;
+    const ctl = Math.min(280, free - stageH);
+    y = HUD + (free - stageH - ctl) / 2;
+    controlsEl.style.setProperty('--ctl', ctl + 'px');
+    controlsEl.style.setProperty('--pad', Math.min(68, (ctl - 20) / 3) + 'px');
+  }
+  const x = (w - W * stageScale) / 2;
+  stageEl.style.transform = `translate(${x}px, ${y - TOP * stageScale}px) scale(${stageScale})`;
+}
+
+function setTouchMode(enabled) {
+  if (touchMode === enabled) return;
+  touchMode = enabled;
+  applyTouchTexts();
+  fitScreen();
+}
+
+function applyTouchTexts() {
+  document.getElementById('insert-coin').innerHTML =
+    touchMode ? 'tap the screen <br>to insert coins' : 'press enter <br>to insert coins';
+  document.getElementById('title-controls').textContent = touchMode
+    ? 'Contrôles : touche, glisse et boutons à l\'écran'
+    : 'Contrôles possibles : Clic souris • Clavier WASD / Flèches • Espace';
+}
+
+// ── Afficher les commandes du mini-jeu ────────────────────
+function setTouchGame(game) {
+  releaseAllKeys();
+  touchGame = game;
+  cursor = { x: W / 2, y: GAME_H / 2 };
+  wrapperEl.dataset.touch = touchMode && game ? game.touch || 'tap' : '';
+  if (game) {
+    document.getElementById('tc-hint').textContent = game.touchTip || '';
+    document.getElementById('tc-action').textContent = game.touch === 'jump' ? 'SAUT' : 'TIR';
+  }
+}
+
+// Petites consignes en bas du jeu : texte tactile, et taille lisible une fois réduite
+function adaptHints(game) {
+  if (!document.documentElement.classList.contains('compact')) return;
+  [...uiLayer.children].forEach(el => {
+    const s = el.style;
+    if (s.pointerEvents !== 'none' || !s.fontSize || parseInt(s.fontSize) > 14) return;
+    const isHint = parseInt(s.bottom) <= 24 || /souris|espace|wasd/i.test(el.textContent);
+    if (touchMode && isHint && game.touchTip) { el.textContent = game.touchTip; el.classList.add('stage-hint'); }
+    s.whiteSpace = 'nowrap';
+    let size = 20;
+    do { s.fontSize = size + 'px'; } while (el.scrollWidth > W - 20 && --size > 11);
+  });
+}
+
+// ── Clavier simulé ────────────────────────────────────────
+const heldKeys = new Map(); // identifiant du doigt → { code, key, el, timer }
+
+function sendKey(type, code, key, repeat = false) {
+  document.dispatchEvent(new KeyboardEvent(type, { code, key, repeat, bubbles: true }));
+}
+function holdKey(id, code, key, el) {
+  releaseKey(id);
+  if (el) el.classList.add('pressed');
+  // Répétition comme sur un vrai clavier (déplacements case par case)
+  const timer = setInterval(() => sendKey('keydown', code, key, true), 140);
+  heldKeys.set(id, { code, key, el, timer });
+  sendKey('keydown', code, key);
+}
+function releaseKey(id) {
+  const k = heldKeys.get(id);
+  if (!k) return;
+  heldKeys.delete(id);
+  clearInterval(k.timer);
+  if (k.el) k.el.classList.remove('pressed');
+  sendKey('keyup', k.code, k.key);
+}
+function releaseAllKeys() { [...heldKeys.keys()].forEach(releaseKey); }
+function tapKey(code, key) { sendKey('keydown', code, key); sendKey('keyup', code, key); }
+
+document.getElementById('tc-keys').innerHTML = ['AZERTYUIOP', 'QSDFGHJKLM', 'WXCVBN'].map(row =>
+  '<div>' + [...row].map(c => `<div class="tc-btn" data-code="Key${c}" data-key="${c}">${c}</div>`).join('') + '</div>'
+).join('');
+
+// ── Souris simulée ────────────────────────────────────────
+function sendMouse(type, target, x, y) {
+  target.dispatchEvent(new MouseEvent(type, {
+    bubbles: true, cancelable: true, view: window, clientX: x, clientY: y, button: 0
+  }));
+}
+
+// Élément visé par le doigt : le plus proche élément cliquable si on tombe juste à côté
+function pickTarget(x, y) {
+  const clickable = el => el && stageEl.contains(el) && /pointer|grab/.test(getComputedStyle(el).cursor);
+  const direct = document.elementFromPoint(x, y);
+  if (clickable(direct)) return direct;
+  for (const r of [8, 15, 22]) {
+    for (let a = 0; a < 8; a++) {
+      const el = document.elementFromPoint(x + r * Math.cos(a * Math.PI / 4), y + r * Math.sin(a * Math.PI / 4));
+      if (clickable(el) && !el.closest('[data-bad="1"]')) return el;
+    }
+  }
+  return direct || wrapperEl;
+}
+
+function moveCursor(dx, dy) {
+  const GAIN = 1.3; // un aller-retour du pouce suffit à traverser l'écran
+  cursor.x = Math.max(0, Math.min(W, cursor.x + dx / stageScale * GAIN));
+  cursor.y = Math.max(0, Math.min(GAME_H, cursor.y + dy / stageScale * GAIN));
+  const r = gameArea.getBoundingClientRect();
+  sendMouse('mousemove', gameArea, r.left + cursor.x * stageScale, r.top + cursor.y * stageScale);
+}
+
+// ── Gestes ────────────────────────────────────────────────
+let lastGameTouch = -Infinity;
+
+// Si le téléphone rame, le navigateur ignore preventDefault() et envoie quand même
+// un clic après le geste : on l'écarte, sinon chaque tap compterait double.
+['mousedown', 'mouseup', 'mousemove', 'click'].forEach(type => addEventListener(type, e => {
+  if (e.isTrusted && performance.now() - lastGameTouch < 700) {
+    e.stopImmediatePropagation();
+    e.preventDefault();
+  }
+}, true));
+
+function onTouchStart(e) {
+  setTouchMode(true);
+  const el = e.target;
+  // Menus, bouton son, retour : comportement normal du navigateur
+  if (el.closest('.screen, #hud, #manual-back-btn, #lobby-leaderboard-overlay')) {
+    lastGameTouch = -Infinity;
+    return;
+  }
+  if (e.cancelable) e.preventDefault(); // pas de zoom, défilement, ni clic en double
+  lastGameTouch = performance.now();
+
+  for (const t of e.changedTouches) trackTouch(t, el);
+}
+
+function trackTouch(t, el) {
+  const id = t.identifier;
+  let lastX = t.clientX, lastY = t.clientY; // dernière position
+  let fromX = lastX, fromY = lastY;         // origine du balayage
+  let target = null;                        // élément tenu (glisser-déposer)
+  const mode = () => state.active && touchGame ? touchGame.touch || 'tap' : 'tap';
+
+  const button = el.closest('.tc-btn');
+  if (button) {
+    holdKey(id, button.dataset.code, button.dataset.key, button);
+  } else if (mode() === 'space') {
+    tapKey('Space', ' ');
+  } else if (mode() === 'hold' || mode() === 'fire') {
+    holdKey(id, 'Space', ' ');
+  } else if (mode() === 'tap' || mode() === 'jump') {
+    target = pickTarget(lastX, lastY);
+    sendMouse('mousemove', target, lastX, lastY);
+    sendMouse('mousedown', target, lastX, lastY);
+    sendMouse('click', target, lastX, lastY);
+  }
+
+  function onMove(e) {
+    const p = [...e.changedTouches].find(c => c.identifier === id);
+    if (!p) return;
+    if (e.cancelable) e.preventDefault();
+    const dx = p.clientX - lastX, dy = p.clientY - lastY;
+    lastX = p.clientX; lastY = p.clientY;
+
+    if (button) {
+      // Glisser d'une flèche à l'autre sans lever le doigt
+      const under = document.elementFromPoint(lastX, lastY);
+      const next = under && under.closest('#tc-dpad .tc-btn, #tc-lr .tc-btn');
+      const held = heldKeys.get(id);
+      if (next && held && held.el !== next && next.parentNode === button.parentNode) {
+        holdKey(id, next.dataset.code, next.dataset.key, next);
+      }
+    } else if (mode() === 'move') {
+      moveCursor(dx, dy);
+    } else if (mode() === 'scroll') {
+      wrapperEl.dispatchEvent(new WheelEvent('wheel', { deltaY: dy / stageScale * 2, cancelable: true }));
+    } else if (mode() === 'dpad' && touchGame.swipe) {
+      const sx = lastX - fromX, sy = lastY - fromY;
+      if (Math.max(Math.abs(sx), Math.abs(sy)) > 26) {
+        const code = Math.abs(sx) > Math.abs(sy) ? (sx > 0 ? 'ArrowRight' : 'ArrowLeft') : (sy > 0 ? 'ArrowDown' : 'ArrowUp');
+        tapKey(code, code);
+        fromX = lastX; fromY = lastY;
+      }
+    } else if (target) {
+      sendMouse('mousemove', target, lastX, lastY);
+    }
+  }
+  function onEnd(e) {
+    if (![...e.changedTouches].some(c => c.identifier === id)) return;
+    el.removeEventListener('touchmove', onMove);
+    el.removeEventListener('touchend', onEnd);
+    el.removeEventListener('touchcancel', onEnd);
+    lastGameTouch = performance.now();
+    releaseKey(id);
+    if (target) sendMouse('mouseup', target.isConnected ? target : document, lastX, lastY);
+  }
+  // Sur l'élément touché : s'il disparaît (fin du mini-jeu), lui seul reçoit encore la fin du geste
+  el.addEventListener('touchmove', onMove, { passive: false });
+  el.addEventListener('touchend', onEnd);
+  el.addEventListener('touchcancel', onEnd);
+}
+
+wrapperEl.addEventListener('touchstart', onTouchStart, { passive: false });
+document.addEventListener('gesturestart', e => e.preventDefault());                 // zoom à deux doigts (iOS)
+document.addEventListener('contextmenu', e => { if (touchMode) e.preventDefault(); }); // appui long
+// PC à écran tactile : retour à l'affichage ordinateur dès que la souris sert à nouveau
+document.addEventListener('pointerdown', e => {
+  if (e.pointerType === 'mouse' && !coarsePointer.matches) setTouchMode(false);
+});
+
+applyTouchTexts();
+fitScreen();
+addEventListener('resize', fitScreen);
+new ResizeObserver(fitScreen).observe(wrapperEl); // barre d'adresse mobile, rotation
+
+// ── Précharger les images : en 4G, un sprite absent = mini-jeu perdu ──
+addEventListener('load', () => {
+  const names = new Set(document.documentElement.innerHTML.match(/img\/\w+\.(?:png|gif)/g));
+  for (let i = 0; i < 10; i++) names.add(`img/${i}_yellow.png`);
+  for (let i = 1; i < 8; i++) names.add(`img/rond_${i}.png`);
+  ['ethan', 'clement', 'satya', 'maxime', 'piano_a', 'piano_z', 'piano_e', 'piano_r', 'brique_rouge', 'brique_bleu',
+   'ballon_rouge', 'ballon_bleu', 'ballon_vert', 'bullet_rouge', 'bullet_bleu', 'bullet_vert', 'bullet_jaune',
+   'bullet_violet', 'bullet_orange', 'bullet_cyan', 'bullet_pink'].forEach(n => names.add(`img/${n}.png`));
+  window._preloaded = [...names].map(src => Object.assign(new Image(), { src }));
+});
+
 function showCredits() {
   document.getElementById('screen-title').style.display = 'none';
   document.getElementById('screen-credits').style.display = 'flex';
@@ -10476,7 +10962,7 @@ function launchFromIntro() {
   const intro = document.getElementById('intro-overlay');
   const app = document.getElementById('app');
   
-  if (intro) {
+  if (intro && !intro.classList.contains('fade-out')) {
     // 1. On lance l'animation de disparition de la borne
     intro.classList.add('fade-out');
     
